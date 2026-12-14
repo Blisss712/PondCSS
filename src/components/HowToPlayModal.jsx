@@ -4,6 +4,7 @@ import {
   ArrowDownToLine,
   ArrowRight,
   CornerDownLeft,
+  Eye,
   MoveHorizontal,
   Sparkles,
   X,
@@ -26,8 +27,14 @@ const steps = [
   {
     number: "03",
     title: "Check your landing",
-    body: "Press Check pond — or Ctrl / ⌘ + Enter. Every frog must land on its matching pad and match the ghost's size or style.",
+    body: "Press Check pond — or Ctrl / ⌘ + Enter. Every frog must land on its matching pad and meet the level's size or style rules.",
     icon: ArrowDownToLine,
+  },
+  {
+    number: "04",
+    title: "Peek when stuck",
+    body: "Hold the Peek button — or hold P — to see the finished pond. Release to jump back to your own CSS.",
+    icon: Eye,
   },
 ];
 

@@ -1,4 +1,5 @@
 import { BASE_POND_STYLE, colorFor } from "../data/levels";
+import { Eye, EyeOff } from "lucide-react";
 import Frog from "./Frog";
 
 function register(refs, key) {
@@ -9,6 +10,44 @@ function register(refs, key) {
       delete refs.current[key];
     }
   };
+}
+
+// Ghost pads should show where a frog lands, not how it will be painted.
+// Keep geometry (sizing, spacing, placement, transforms) and drop decoration.
+const NEUTRAL_SKIP = new Set([
+  "background",
+  "backgroundColor",
+  "backgroundImage",
+  "backgroundSize",
+  "backgroundPosition",
+  "backgroundRepeat",
+  "backgroundClip",
+  "backgroundOrigin",
+  "opacity",
+  "boxShadow",
+  "borderRadius",
+  "borderTopLeftRadius",
+  "borderTopRightRadius",
+  "borderBottomLeftRadius",
+  "borderBottomRightRadius",
+  "outline",
+  "outlineColor",
+  "outlineOffset",
+  "outlineStyle",
+  "outlineWidth",
+]);
+
+function ghostItemStyle(style) {
+  if (!style) return undefined;
+
+  const ghost = {};
+  for (const [property, value] of Object.entries(style)) {
+    if (NEUTRAL_SKIP.has(property) || /color/i.test(property)) continue;
+    ghost[property] = value;
+  }
+  // Borders still contribute to the target's size; only hide their paint.
+  ghost.borderColor = "transparent";
+  return ghost;
 }
 
 function PondDecor() {
@@ -63,10 +102,16 @@ export default function Pond({
   frogRefs,
   targetRefs,
   shaking = false,
+  peeking = false,
+  onPeekStart,
+  onPeekEnd,
   children,
 }) {
   const targetPondStyle = { ...BASE_POND_STYLE, ...(level.solution.pond ?? {}) };
-  const playerPondStyle = { ...BASE_POND_STYLE, ...(parsed.container ?? {}) };
+  const playerPondStyle = {
+    ...BASE_POND_STYLE,
+    ...(peeking ? level.solution.pond ?? {} : parsed.container ?? {}),
+  };
   const stageStyle = {
     maxWidth: level.stageWidth ? `${level.stageWidth}px` : undefined,
     "--pond-item-size": level.itemSize ? `${level.itemSize}px` : undefined,
@@ -88,9 +133,54 @@ export default function Pond({
           </span>
         </div>
 
-        <div className="hidden items-center gap-2 text-[10px] font-semibold text-cream/40 sm:flex">
-          <span className="target-legend-ring" aria-hidden="true" />
-          Match the dashed pads
+        <div className="flex shrink-0 items-center gap-2">
+          <div className="hidden items-center gap-2 text-[10px] font-semibold text-cream/40 sm:flex">
+            <span className="target-legend-ring" aria-hidden="true" />
+            Match the dashed pads
+          </div>
+          <button
+            type="button"
+            onPointerDown={(event) => {
+              event.preventDefault();
+              try {
+                event.currentTarget.setPointerCapture?.(event.pointerId);
+              } catch {
+                // Synthetic pointers may not have an active capture target.
+              }
+              onPeekStart?.();
+            }}
+            onPointerUp={() => onPeekEnd?.()}
+            onPointerCancel={() => onPeekEnd?.()}
+            onLostPointerCapture={() => onPeekEnd?.()}
+            onKeyDown={(event) => {
+              if ((event.key === " " || event.key === "Enter") && !event.repeat) {
+                event.preventDefault();
+                onPeekStart?.();
+              }
+            }}
+            onKeyUp={(event) => {
+              if (event.key === " " || event.key === "Enter") {
+                event.preventDefault();
+                onPeekEnd?.();
+              }
+            }}
+            onBlur={() => onPeekEnd?.()}
+            onContextMenu={(event) => event.preventDefault()}
+            aria-pressed={peeking}
+            title="Hold to see the finished pond (or hold P)"
+            className={`inline-flex h-7 touch-none select-none items-center gap-1.5 whitespace-nowrap rounded-lg border px-2 text-[9px] font-extrabold uppercase tracking-[0.13em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunny/70 ${
+              peeking
+                ? "border-sunny/50 bg-sunny/20 text-sunny"
+                : "border-cream/15 bg-cream/[0.06] text-cream/50 hover:border-cream/30 hover:text-cream/80"
+            }`}
+          >
+            {peeking ? (
+              <EyeOff size={12} strokeWidth={2.6} />
+            ) : (
+              <Eye size={12} strokeWidth={2.6} />
+            )}
+            {peeking ? "Finished pond" : "Hold to peek"}
+          </button>
         </div>
       </div>
 
@@ -106,7 +196,7 @@ export default function Pond({
           >
             <div
               className="pond-layer absolute inset-0 z-10"
-              style={targetPondStyle}
+              style={{ ...targetPondStyle, opacity: peeking ? 0 : 1 }}
               aria-hidden="true"
             >
               {level.colors.map((color, index) => {
@@ -118,7 +208,7 @@ export default function Pond({
                     className={`pond-item target-item ${
                       level.showTargetBox ? "target-item--box" : ""
                     }`}
-                    style={level.solution.items?.[color] ?? undefined}
+                    style={ghostItemStyle(level.solution.items?.[color])}
                   >
                     <div
                       className="target-pad"
@@ -155,7 +245,9 @@ export default function Pond({
                   ref={register(frogRefs, color)}
                   className={`pond-item frog-item frog-${color}`}
                   style={{
-                    ...(parsed.items?.[color] ?? {}),
+                    ...((peeking
+                      ? level.solution.items?.[color]
+                      : parsed.items?.[color]) ?? {}),
                     "--bob-delay": `${index * -0.65}s`,
                     "--bob-duration": `${4 + (index % 3) * 0.55}s`,
                   }}
@@ -207,6 +299,17 @@ export default function Pond({
         </div>
 
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-16 bg-gradient-to-t from-[#062e2b]/45 to-transparent" />
+
+        {peeking && (
+          <div
+            role="status"
+            className="pointer-events-none absolute inset-x-0 bottom-3 z-30 flex justify-center px-4"
+          >
+            <span className="rounded-full border border-cream/20 bg-[#052b27]/80 px-3 py-1 text-[9px] font-extrabold uppercase tracking-[0.16em] text-cream/80 shadow-lg backdrop-blur-sm">
+              Showing the finished pond · release to return
+            </span>
+          </div>
+        )}
       </div>
 
       {children}

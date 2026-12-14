@@ -495,6 +495,7 @@ export default function App() {
   const [showSuccess, setShowSuccess] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [shaking, setShaking] = useState(false);
+  const [peeking, setPeeking] = useState(false);
 
   const frogRefs = useRef({});
   const targetRefs = useRef({});
@@ -515,6 +516,7 @@ export default function App() {
     setFeedback(null);
     setShowSuccess(false);
     setShaking(false);
+    setPeeking(false);
     // The draft lookup is intentionally only tied to the level change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [levelIndex]);
@@ -541,6 +543,60 @@ export default function App() {
     [],
   );
 
+  useEffect(() => {
+    function isTyping(target) {
+      return (
+        target instanceof HTMLElement &&
+        (target.tagName === "TEXTAREA" ||
+          target.tagName === "INPUT" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      );
+    }
+
+    function handleKeyDown(event) {
+      if (event.key.toLowerCase() !== "p") return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.repeat || isTyping(event.target)) return;
+      if (showHelp || showSuccess) return;
+      event.preventDefault();
+      setPeeking(true);
+    }
+
+    function release() {
+      setPeeking(false);
+    }
+
+    function handleKeyUp(event) {
+      if (event.key.toLowerCase() !== "p") return;
+      release();
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("keyup", handleKeyUp);
+    window.addEventListener("blur", release);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keyup", handleKeyUp);
+      window.removeEventListener("blur", release);
+    };
+  }, [showHelp, showSuccess]);
+
+  useEffect(() => {
+    if (!peeking) return undefined;
+
+    function release() {
+      setPeeking(false);
+    }
+
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+    return () => {
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
+    };
+  }, [peeking]);
+
   function updateCode(nextCode) {
     setCode(nextCode);
     setDrafts((current) => ({ ...current, [level.id]: nextCode }));
@@ -556,6 +612,16 @@ export default function App() {
   }
 
   function checkPond() {
+    if (peeking) {
+      setPeeking(false);
+      setFeedback({
+        tone: "info",
+        message:
+          "You were peeking at the finished pond. Your own CSS is back — check it when you're ready.",
+      });
+      return;
+    }
+
     if (parsed.errors.length) {
       setFeedback({
         tone: "error",
@@ -681,6 +747,7 @@ export default function App() {
     setShowSuccess(false);
     setShowHelp(false);
     setShaking(false);
+    setPeeking(false);
   }
 
   function revealSolution() {
@@ -836,6 +903,9 @@ export default function App() {
               frogRefs={frogRefs}
               targetRefs={targetRefs}
               shaking={shaking}
+              peeking={peeking}
+              onPeekStart={() => setPeeking(true)}
+              onPeekEnd={() => setPeeking(false)}
             >
               {showSuccess && (
                 <SuccessOverlay
