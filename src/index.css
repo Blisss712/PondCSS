@@ -193,6 +193,8 @@
 .pond-item {
   position: relative;
   flex: 0 0 auto;
+  /* The lily pad is the item's box: padding grows the pad, not the frog. */
+  box-sizing: content-box;
   width: var(--pond-item-size, clamp(56px, 7vw, 92px));
   height: var(--pond-item-size, clamp(56px, 7vw, 92px));
 }
@@ -255,6 +257,15 @@
   justify-content: center;
 }
 
+/* The frog lives in the content box, so padding pushes the pad out around it
+   while the frog itself keeps its size. */
+.frog-content {
+  position: relative;
+  flex: 0 0 auto;
+  width: 100%;
+  height: 100%;
+}
+
 .lily-pad {
   position: absolute;
   left: 50%;
@@ -291,6 +302,147 @@
   50% {
     transform: translateY(-2.5px) rotate(-1deg);
   }
+}
+
+/* ---------- Box model inspector ---------- */
+
+/* Each band paints only its own ring, so the colors stay separate:
+   margin (yellow), border (coral), padding (mint), content (sky). */
+.box-model {
+  position: absolute;
+  /* The bands start at the border box, which is outside the padding box that
+     absolute children are placed against. */
+  top: calc(-1 * var(--bm-border-top, 0px));
+  right: calc(-1 * var(--bm-border-right, 0px));
+  bottom: calc(-1 * var(--bm-border-bottom, 0px));
+  left: calc(-1 * var(--bm-border-left, 0px));
+  z-index: 30;
+  pointer-events: none;
+  --bm-content-top: calc(
+    var(--bm-border-top, 0px) + var(--bm-pad-top, 0px)
+  );
+  --bm-content-right: calc(
+    var(--bm-border-right, 0px) + var(--bm-pad-right, 0px)
+  );
+  --bm-content-bottom: calc(
+    var(--bm-border-bottom, 0px) + var(--bm-pad-bottom, 0px)
+  );
+  --bm-content-left: calc(
+    var(--bm-border-left, 0px) + var(--bm-pad-left, 0px)
+  );
+}
+
+.box-model__band {
+  position: absolute;
+  box-sizing: border-box;
+  border-style: solid;
+  border-color: transparent;
+}
+
+.box-model__margin {
+  top: calc(-1 * var(--bm-margin-top, 0px));
+  right: calc(-1 * var(--bm-margin-right, 0px));
+  bottom: calc(-1 * var(--bm-margin-bottom, 0px));
+  left: calc(-1 * var(--bm-margin-left, 0px));
+  border-width: var(--bm-margin-top, 0px) var(--bm-margin-right, 0px)
+    var(--bm-margin-bottom, 0px) var(--bm-margin-left, 0px);
+  border-color: rgba(242, 195, 79, 0.5);
+}
+
+.box-model__border {
+  inset: 0;
+  border-width: var(--bm-border-top, 0px) var(--bm-border-right, 0px)
+    var(--bm-border-bottom, 0px) var(--bm-border-left, 0px);
+  border-color: rgba(241, 125, 105, 0.55);
+}
+
+.box-model__padding {
+  top: var(--bm-border-top, 0px);
+  right: var(--bm-border-right, 0px);
+  bottom: var(--bm-border-bottom, 0px);
+  left: var(--bm-border-left, 0px);
+  border-width: var(--bm-pad-top, 0px) var(--bm-pad-right, 0px)
+    var(--bm-pad-bottom, 0px) var(--bm-pad-left, 0px);
+  border-color: rgba(111, 202, 162, 0.45);
+}
+
+.box-model__content {
+  top: var(--bm-content-top);
+  right: var(--bm-content-right);
+  bottom: var(--bm-content-bottom);
+  left: var(--bm-content-left);
+  background: rgba(106, 175, 232, 0.28);
+  border: 1px solid rgba(106, 175, 232, 0.9);
+}
+
+/* Outlines the pond container so auto margins have a visible edge to push off. */
+.pond-inspector-frame {
+  position: absolute;
+  pointer-events: none;
+  border: 1px dashed rgba(247, 241, 221, 0.55);
+  border-radius: 6px;
+}
+
+.pond-inspector-frame__tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translateY(-100%);
+  padding: 1px 5px;
+  border: 1px solid rgba(247, 241, 221, 0.25);
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+  background: rgba(5, 43, 39, 0.88);
+  color: rgba(247, 241, 221, 0.85);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.box-model__auto {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f7e6b0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 3px rgba(4, 29, 26, 0.95);
+}
+
+.box-model__auto--top {
+  top: calc(-1 * var(--bm-margin-top, 0px));
+  left: 0;
+  right: 0;
+  height: var(--bm-margin-top, 0px);
+}
+
+.box-model__auto--bottom {
+  bottom: calc(-1 * var(--bm-margin-bottom, 0px));
+  left: 0;
+  right: 0;
+  height: var(--bm-margin-bottom, 0px);
+}
+
+.box-model__auto--left {
+  left: calc(-1 * var(--bm-margin-left, 0px));
+  top: 0;
+  bottom: 0;
+  width: var(--bm-margin-left, 0px);
+  writing-mode: vertical-rl;
+}
+
+.box-model__auto--right {
+  right: calc(-1 * var(--bm-margin-right, 0px));
+  top: 0;
+  bottom: 0;
+  width: var(--bm-margin-right, 0px);
+  writing-mode: vertical-rl;
 }
 
 .pond-shake {

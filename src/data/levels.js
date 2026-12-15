@@ -189,21 +189,6 @@ export function isStageComplete(stage, solved) {
   return stage.levels.every((level) => solved.has(level.id));
 }
 
-export function isStageUnlocked(stageId, solved) {
-  if (stageId <= 1) return true;
-  const previous = getStage(stageId - 1);
-  return isStageComplete(previous, solved);
-}
-
-export function isLevelUnlocked(level, solved) {
-  if (solved.has(level.id)) return true;
-  if (level.stageLevel === 1) {
-    return isStageUnlocked(level.stage, solved);
-  }
-  const previous = LEVELS[levelIndexOfId(level.id) - 1];
-  return previous ? solved.has(previous.id) : false;
-}
-
 export function stageProgress(stage, solved) {
   return stage.levels.filter((level) => solved.has(level.id)).length;
 }

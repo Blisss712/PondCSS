@@ -1,5 +1,24 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { AlertCircle, RotateCcw } from "lucide-react";
+
+function isCommented(line) {
+  const trimmed = line.trim();
+  return (
+    trimmed.length >= 4 && trimmed.startsWith("/*") && trimmed.endsWith("*/")
+  );
+}
+
+function commentLine(line) {
+  const indent = line.match(/^[ \t]*/)[0];
+  const body = line.slice(indent.length);
+  return `${indent}/* ${body} */`;
+}
+
+function uncommentLine(line) {
+  const match = line.match(/^([ \t]*)\/\*\s?([\s\S]*?)\s?\*\/[ \t]*$/);
+  if (!match) return line;
+  return `${match[1]}${match[2]}`;
+}
 
 export default function CodeEditor({
   code,
@@ -7,12 +26,21 @@ export default function CodeEditor({
   onSubmit,
   onReset,
   errors,
+  inputRef,
 }) {
-  const textareaRef = useRef(null);
+  const localRef = useRef(null);
+  const textareaRef = inputRef ?? localRef;
   const gutterRef = useRef(null);
+  const [focused, setFocused] = useState(false);
   const lines = code.split("\n");
 
   function handleKeyDown(event) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.currentTarget.blur();
+      return;
+    }
+
     if (event.key === "Tab") {
       event.preventDefault();
       const textarea = event.currentTarget;
@@ -30,6 +58,65 @@ export default function CodeEditor({
       event.preventDefault();
       onSubmit();
     }
+
+    if (event.key === "/" && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      toggleComment(event.currentTarget);
+    }
+  }
+
+  function toggleComment(textarea) {
+    const { value, selectionStart, selectionEnd } = textarea;
+    const blockStart = value.lastIndexOf("\n", selectionStart - 1) + 1;
+    const endIndex =
+      selectionEnd > selectionStart && value[selectionEnd - 1] === "\n"
+        ? selectionEnd - 1
+        : selectionEnd;
+    let blockEnd = value.indexOf("\n", endIndex);
+    if (blockEnd === -1) blockEnd = value.length;
+
+    const block = value.slice(blockStart, blockEnd);
+    const lines = block.split("\n");
+    const nonEmpty = lines.filter((line) => line.trim() !== "");
+    if (nonEmpty.length === 0) return;
+
+    const allCommented = nonEmpty.every(isCommented);
+    const nextLines = lines.map((line) => {
+      if (line.trim() === "") return line;
+      return allCommented ? uncommentLine(line) : commentLine(line);
+    });
+    const nextBlock = nextLines.join("\n");
+    const delta = nextBlock.length - block.length;
+
+    function mapOffset(offset) {
+      if (offset <= blockStart) return offset;
+      if (offset >= blockEnd) return offset + delta;
+
+      const before = block.slice(0, offset - blockStart);
+      const lineIdx = before.split("\n").length - 1;
+      const col = before.length - (before.lastIndexOf("\n") + 1);
+      const oldLine = lines[lineIdx] ?? "";
+      const newLine = nextLines[lineIdx] ?? oldLine;
+      const oldIndent = oldLine.match(/^[ \t]*/)[0].length;
+      const newIndent = newLine.match(/^[ \t]*/)[0].length;
+      const nextCol = Math.min(
+        col >= oldIndent ? newIndent + (col - oldIndent) : col,
+        newLine.length,
+      );
+      let mapped = blockStart;
+      for (let i = 0; i < lineIdx; i += 1) {
+        mapped += nextLines[i].length + 1;
+      }
+      return mapped + nextCol;
+    }
+
+    const nextStart = mapOffset(selectionStart);
+    const nextEnd = mapOffset(selectionEnd);
+    onChange(value.slice(0, blockStart) + nextBlock + value.slice(blockEnd));
+    requestAnimationFrame(() => {
+      textarea.selectionStart = nextStart;
+      textarea.selectionEnd = nextEnd;
+    });
   }
 
   function syncScroll(event) {
@@ -39,7 +126,13 @@ export default function CodeEditor({
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-ink/20 bg-[#102f29] shadow-[0_16px_32px_-22px_rgba(10,48,42,0.85)]">
+    <div
+      className={`overflow-hidden rounded-2xl border bg-[#102f29] shadow-[0_16px_32px_-22px_rgba(10,48,42,0.85)] transition-colors duration-200 ${
+        focused
+          ? "border-moss/50 ring-1 ring-mint/25"
+          : "border-ink/20"
+      }`}
+    >
       <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.035] px-4 py-3">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
@@ -47,7 +140,11 @@ export default function CodeEditor({
             <span className="h-2.5 w-2.5 rounded-full bg-sunny" />
             <span className="h-2.5 w-2.5 rounded-full bg-mint" />
           </div>
-          <span className="truncate font-mono text-[11px] font-medium tracking-wide text-cream/55">
+          <span
+            className={`truncate font-mono text-[11px] font-medium tracking-wide transition-colors ${
+              focused ? "text-cream/85" : "text-cream/55"
+            }`}
+          >
             pond.css
           </span>
         </div>
@@ -87,6 +184,8 @@ export default function CodeEditor({
           value={code}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={handleKeyDown}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           onScroll={syncScroll}
           wrap="off"
           spellCheck="false"
@@ -115,8 +214,11 @@ export default function CodeEditor({
             Styles apply as you type
           </p>
         )}
-        <span className="hidden shrink-0 rounded-md border border-white/10 px-1.5 py-1 font-mono text-[9px] text-cream/30 sm:block">
-          Ctrl / ⌘ + ↵
+        <span
+          className="hidden shrink-0 rounded-md border border-white/10 px-1.5 py-1 font-mono text-[9px] text-cream/30 sm:block"
+          title="Check pond"
+        >
+          Ctrl + Enter
         </span>
       </div>
     </div>

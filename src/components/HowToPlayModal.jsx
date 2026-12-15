@@ -7,6 +7,7 @@ import {
   Eye,
   MoveHorizontal,
   Sparkles,
+  SquareDashedMousePointer,
   X,
 } from "lucide-react";
 import Frog from "./Frog";
@@ -14,20 +15,20 @@ import Frog from "./Frog";
 const steps = [
   {
     number: "01",
-    title: "Pick a stage",
-    body: "Four stages of 15 ponds: Foundations, Flexbox, Grid, then a Capstone that mixes everything.",
+    title: "Pick a level",
+    body: "Four stages of 15 levels: Foundations, Flexbox, Grid, then a Capstone that mixes everything. Every level is open, so hop anywhere you like.",
     icon: MoveHorizontal,
   },
   {
     number: "02",
     title: "Write real CSS",
-    body: "Style #pond as the container, or .frog-<color> for one frog. The pond updates as you type.",
+    body: "Style #pond as the container, or .frog-<color> for one frog. The pond updates as you type. Press Esc to leave the editor and use keyboard shortcuts; press Esc again to return to the code.",
     icon: AlignCenter,
   },
   {
     number: "03",
     title: "Check your landing",
-    body: "Press Check pond — or Ctrl / ⌘ + Enter. Every frog must land on its matching pad and meet the level's size or style rules.",
+    body: "Press Check pond — or Ctrl + Enter. Every frog must land on its matching pad and meet the level's size or style rules.",
     icon: ArrowDownToLine,
   },
   {
@@ -35,6 +36,12 @@ const steps = [
     title: "Peek when stuck",
     body: "Hold the Peek button — or hold P — to see the finished pond. Release to jump back to your own CSS.",
     icon: Eye,
+  },
+  {
+    number: "05",
+    title: "Inspect the box model",
+    body: "Hold the Box model button — or hold B — to highlight each frog's margin, border, padding and content box. The pond outline and the space an auto margin takes are shown too. Release to hide it.",
+    icon: SquareDashedMousePointer,
   },
 ];
 
@@ -185,7 +192,7 @@ export default function HowToPlayModal({ open, onClose }) {
           <div className="mt-5 flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between">
             <p className="flex items-center gap-1.5 text-[10px] font-semibold text-ink/35">
               <CornerDownLeft size={12} />
-              Ctrl / ⌘ + Enter checks the pond
+              Ctrl + Enter checks the pond
             </p>
             <button
               type="button"

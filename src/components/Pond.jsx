@@ -1,5 +1,6 @@
+import { useLayoutEffect, useState } from "react";
 import { BASE_POND_STYLE, colorFor } from "../data/levels";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, SquareDashedMousePointer } from "lucide-react";
 import Frog from "./Frog";
 
 function register(refs, key) {
@@ -48,6 +49,171 @@ function ghostItemStyle(style) {
   // Borders still contribute to the target's size; only hide their paint.
   ghost.borderColor = "transparent";
   return ghost;
+}
+
+const SIDES = ["top", "right", "bottom", "left"];
+
+// `auto` and other non-length values cannot go into calc(), so use 0px.
+function asPx(value) {
+  const amount = Number.parseFloat(value);
+  return Number.isFinite(amount) ? `${amount}px` : "0px";
+}
+
+function lengthOf(value) {
+  const amount = Number.parseFloat(value);
+  return Number.isFinite(amount) ? amount : 0;
+}
+
+function readBoxMetrics(node) {
+  const computed = window.getComputedStyle(node);
+  const margins = [
+    computed.marginTop,
+    computed.marginRight,
+    computed.marginBottom,
+    computed.marginLeft,
+  ];
+
+  // The browser says "auto", not how much space the margin takes. Measure the
+  // gap to the parent's content box so the inspector can paint that space.
+  const autoSpace = { top: 0, right: 0, bottom: 0, left: 0 };
+  const parent = node.parentElement;
+  if (parent) {
+    const parentStyle = window.getComputedStyle(parent);
+    const parentRect = parent.getBoundingClientRect();
+    const nodeRect = node.getBoundingClientRect();
+    const contentLeft =
+      parentRect.left +
+      lengthOf(parentStyle.borderLeftWidth) +
+      lengthOf(parentStyle.paddingLeft);
+    const contentRight =
+      parentRect.right -
+      lengthOf(parentStyle.borderRightWidth) -
+      lengthOf(parentStyle.paddingRight);
+    const contentTop =
+      parentRect.top +
+      lengthOf(parentStyle.borderTopWidth) +
+      lengthOf(parentStyle.paddingTop);
+    const contentBottom =
+      parentRect.bottom -
+      lengthOf(parentStyle.borderBottomWidth) -
+      lengthOf(parentStyle.paddingBottom);
+
+    autoSpace.left = Math.max(0, nodeRect.left - contentLeft);
+    autoSpace.right = Math.max(0, contentRight - nodeRect.right);
+    autoSpace.top = Math.max(0, nodeRect.top - contentTop);
+    autoSpace.bottom = Math.max(0, contentBottom - nodeRect.bottom);
+  }
+
+  // Chrome reports the used pixels of a flex auto margin, so read the declared
+  // value from the inline style the game applies.
+  const declared = [
+    node.style.marginTop,
+    node.style.marginRight,
+    node.style.marginBottom,
+    node.style.marginLeft,
+  ];
+
+  const auto = {};
+  const margin = margins.map((value, index) => {
+    const side = SIDES[index];
+    const usedPx = Number.parseFloat(value);
+    const isAuto = value === "auto" || declared[index] === "auto";
+    // Auto margins take the free space, so measure that space directly.
+    const space = isAuto
+      ? autoSpace[side]
+      : Number.isFinite(usedPx)
+        ? usedPx
+        : 0;
+    // A gap under a few pixels has no room for a readable "auto" tag.
+    auto[side] = isAuto && space >= 8;
+    return isAuto ? `${Math.round(space)}px` : asPx(value);
+  });
+
+  return {
+    padding: [
+      computed.paddingTop,
+      computed.paddingRight,
+      computed.paddingBottom,
+      computed.paddingLeft,
+    ].map(asPx),
+    border: [
+      computed.borderTopWidth,
+      computed.borderRightWidth,
+      computed.borderBottomWidth,
+      computed.borderLeftWidth,
+    ].map(asPx),
+    margin,
+    auto,
+  };
+}
+
+function readContainerMetrics(node) {
+  const computed = window.getComputedStyle(node);
+  return {
+    padding: [
+      computed.paddingTop,
+      computed.paddingRight,
+      computed.paddingBottom,
+      computed.paddingLeft,
+    ].map(asPx),
+  };
+}
+
+function boxModelStyle(metrics) {
+  if (!metrics) return undefined;
+
+  const [padTop, padRight, padBottom, padLeft] = metrics.padding;
+  const [borderTop, borderRight, borderBottom, borderLeft] = metrics.border;
+  const [marginTop, marginRight, marginBottom, marginLeft] = metrics.margin;
+
+  return {
+    "--bm-pad-top": padTop,
+    "--bm-pad-right": padRight,
+    "--bm-pad-bottom": padBottom,
+    "--bm-pad-left": padLeft,
+    "--bm-border-top": borderTop,
+    "--bm-border-right": borderRight,
+    "--bm-border-bottom": borderBottom,
+    "--bm-border-left": borderLeft,
+    "--bm-margin-top": marginTop,
+    "--bm-margin-right": marginRight,
+    "--bm-margin-bottom": marginBottom,
+    "--bm-margin-left": marginLeft,
+  };
+}
+
+function BoxModelOverlay({ metrics }) {
+  const auto = metrics?.auto ?? {};
+  return (
+    <div className="box-model" style={boxModelStyle(metrics)} aria-hidden="true">
+      <span className="box-model__band box-model__margin" />
+      <span className="box-model__band box-model__border" />
+      <span className="box-model__band box-model__padding" />
+      <span className="box-model__band box-model__content" />
+      {SIDES.map((side) =>
+        auto[side] ? (
+          <span key={side} className={`box-model__auto box-model__auto--${side}`}>
+            auto
+          </span>
+        ) : null,
+      )}
+    </div>
+  );
+}
+
+function ContainerBox({ metrics }) {
+  if (!metrics) return null;
+  const [padTop, padRight, padBottom, padLeft] = metrics.padding;
+
+  return (
+    <div
+      className="pond-inspector-frame"
+      style={{ top: padTop, right: padRight, bottom: padBottom, left: padLeft }}
+      aria-hidden="true"
+    >
+      <span className="pond-inspector-frame__tag">#pond</span>
+    </div>
+  );
 }
 
 function PondDecor() {
@@ -105,8 +271,14 @@ export default function Pond({
   peeking = false,
   onPeekStart,
   onPeekEnd,
+  inspecting = false,
+  onInspectStart,
+  onInspectEnd,
   children,
 }) {
+  const [boxMetrics, setBoxMetrics] = useState({});
+  const [containerMetrics, setContainerMetrics] = useState(null);
+
   const targetPondStyle = { ...BASE_POND_STYLE, ...(level.solution.pond ?? {}) };
   const playerPondStyle = {
     ...BASE_POND_STYLE,
@@ -116,6 +288,37 @@ export default function Pond({
     maxWidth: level.stageWidth ? `${level.stageWidth}px` : undefined,
     "--pond-item-size": level.itemSize ? `${level.itemSize}px` : undefined,
   };
+
+  // The inspector paints the used box of each frog, so read the browser's
+  // computed padding/border/margin instead of re-parsing the player's CSS.
+  useLayoutEffect(() => {
+    if (!inspecting) return undefined;
+
+    const nodes = level.colors
+      .map((color) => [color, frogRefs.current[color]])
+      .filter(([, node]) => Boolean(node));
+    const pondNode = nodes[0]?.[1].parentElement ?? null;
+
+    function measure() {
+      const next = {};
+      for (const [color, node] of nodes) {
+        next[color] = readBoxMetrics(node);
+      }
+      setBoxMetrics(next);
+      if (pondNode) setContainerMetrics(readContainerMetrics(pondNode));
+    }
+
+    measure();
+
+    const observer = new ResizeObserver(measure);
+    for (const [, node] of nodes) observer.observe(node);
+    window.addEventListener("resize", measure);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [inspecting, level.colors, parsed, peeking, frogRefs]);
 
   return (
     <section
@@ -138,6 +341,48 @@ export default function Pond({
             <span className="target-legend-ring" aria-hidden="true" />
             Match the dashed pads
           </div>
+          <button
+            type="button"
+            onPointerDown={(event) => {
+              event.preventDefault();
+              try {
+                event.currentTarget.setPointerCapture?.(event.pointerId);
+              } catch {
+                // Synthetic pointers may not have an active capture target.
+              }
+              onInspectStart?.();
+            }}
+            onPointerUp={() => onInspectEnd?.()}
+            onPointerCancel={() => onInspectEnd?.()}
+            onLostPointerCapture={() => onInspectEnd?.()}
+            onKeyDown={(event) => {
+              if ((event.key === " " || event.key === "Enter") && !event.repeat) {
+                event.preventDefault();
+                onInspectStart?.();
+              }
+            }}
+            onKeyUp={(event) => {
+              if (event.key === " " || event.key === "Enter") {
+                event.preventDefault();
+                onInspectEnd?.();
+              }
+            }}
+            onBlur={() => onInspectEnd?.()}
+            onContextMenu={(event) => event.preventDefault()}
+            aria-pressed={inspecting}
+            aria-label="Hold to inspect the box model, the pond box and auto margins (or hold B)"
+            title="Hold to inspect the box model, the pond box and auto margins (or hold B)"
+            className={`inline-flex h-7 touch-none select-none items-center gap-1.5 whitespace-nowrap rounded-lg border px-2 text-[9px] font-extrabold uppercase tracking-[0.13em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunny/70 ${
+              inspecting
+                ? "border-sky/60 bg-sky/20 text-sky"
+                : "border-cream/15 bg-cream/[0.06] text-cream/50 hover:border-cream/30 hover:text-cream/80"
+            }`}
+          >
+            <SquareDashedMousePointer size={12} strokeWidth={2.6} />
+            <span className="hidden sm:inline">
+              {inspecting ? "Inspecting" : "Box model"}
+            </span>
+          </button>
           <button
             type="button"
             onPointerDown={(event) => {
@@ -239,6 +484,8 @@ export default function Pond({
               role="group"
               aria-label={`${level.colors.length} frogs in the pond`}
             >
+              {inspecting && <ContainerBox metrics={containerMetrics} />}
+
               {level.colors.map((color, index) => (
                 <div
                   key={color}
@@ -255,7 +502,11 @@ export default function Pond({
                   aria-label={`${colorFor(color).label} frog`}
                 >
                   <div className="lily-pad" aria-hidden="true">
-                    <svg viewBox="0 0 100 60" className="h-full w-full">
+                    <svg
+                      viewBox="0 0 100 60"
+                      preserveAspectRatio="none"
+                      className="h-full w-full"
+                    >
                       <defs>
                         <linearGradient
                           id={`pad-${color}`}
@@ -287,11 +538,15 @@ export default function Pond({
                     </svg>
                   </div>
 
-                  <div className="frog-sprite" aria-hidden="true">
-                    <div className="frog-bob">
-                      <Frog color={color} className="h-full w-full" />
+                  <div className="frog-content" aria-hidden="true">
+                    <div className="frog-sprite">
+                      <div className="frog-bob">
+                        <Frog color={color} className="h-full w-full" />
+                      </div>
                     </div>
                   </div>
+
+                  {inspecting && <BoxModelOverlay metrics={boxMetrics[color]} />}
                 </div>
               ))}
             </div>
