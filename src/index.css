@@ -13,6 +13,13 @@
   --color-mint: #6fcaa2;
   --color-sky: #6aafe8;
   --color-plum: #ab8cf2;
+
+  /* Ink colors tuned for light surfaces; remapped for night mode below. */
+  --color-honey: #a77a17;
+  --color-honey-deep: #7d5a15;
+  --color-honey-ink: #6f5216;
+  --color-coral-ink: #8e4138;
+  --color-moss-ink: #295d49;
 }
 
 @layer base {
@@ -69,6 +76,116 @@
     background: rgba(242, 195, 79, 0.55);
     color: var(--color-ink);
   }
+}
+
+/* ---------- Buttons with solid fills ---------- */
+
+/* Solid buttons keep their deep-green face in both themes so the cream
+   label stays readable when --color-moss switches to a light accent. */
+:root {
+  --solid-moss: #2f7258;
+  --solid-moss-hover: #347a5d;
+  --solid-moss-edge: #0c382e;
+  --solid-moss-ink: #f4efe2;
+}
+
+.btn-primary {
+  border: 1px solid var(--solid-moss-edge);
+  background-color: var(--solid-moss);
+  color: var(--solid-moss-ink);
+  box-shadow: 0 4px 0 var(--solid-moss-edge);
+  transition:
+    transform 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.btn-primary:hover {
+  background-color: var(--solid-moss-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 var(--solid-moss-edge);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 0 var(--solid-moss-edge);
+}
+
+.level-chip-active {
+  border-color: var(--solid-moss-edge);
+  background-color: var(--solid-moss);
+  color: var(--solid-moss-ink);
+  box-shadow: 0 2px 0 var(--solid-moss-edge);
+}
+
+/* ---------- Night mode ---------- */
+
+[data-theme="night"] {
+  color-scheme: dark;
+
+  --color-parchment: #0e2620;
+  --color-ink: #e9f2e4;
+
+  --color-moss: #7fd6ac;
+  --color-coral: #ff9c88;
+  --color-sunny: #f6cf6a;
+  --color-mint: #74d2a8;
+  --color-sky: #7cc0f0;
+  --color-plum: #c3aaff;
+
+  --color-honey: #f6cf6a;
+  --color-honey-deep: #f8d98d;
+  --color-honey-ink: #f2e4b8;
+  --color-coral-ink: #ffc4b8;
+  --color-moss-ink: #a9e8c9;
+
+  --solid-moss: #347a5d;
+  --solid-moss-hover: #3f8f6d;
+  --solid-moss-edge: #0b2e25;
+  --solid-moss-ink: #f4efe2;
+}
+
+[data-theme="night"] body {
+  background-color: #061a16;
+  background-image:
+    radial-gradient(
+      ellipse at 8% 0%,
+      rgba(111, 202, 162, 0.13),
+      transparent 26rem
+    ),
+    radial-gradient(
+      ellipse at 92% 12%,
+      rgba(242, 195, 79, 0.07),
+      transparent 22rem
+    ),
+    radial-gradient(
+      ellipse at 52% 104%,
+      rgba(106, 175, 232, 0.16),
+      transparent 32rem
+    );
+}
+
+[data-theme="night"] .pond-shell {
+  background: #062824;
+  box-shadow:
+    0 0 0 1px rgba(3, 20, 18, 0.55),
+    0 1.15rem 3.4rem -1.1rem rgba(0, 0, 0, 0.85),
+    0 0.3rem 0 rgba(2, 14, 13, 0.45);
+}
+
+[data-theme="night"] .pond-water {
+  background:
+    radial-gradient(
+      ellipse at 18% 6%,
+      rgba(150, 205, 255, 0.16),
+      transparent 43%
+    ),
+    radial-gradient(
+      ellipse at 86% 100%,
+      rgba(1, 18, 22, 0.82),
+      transparent 58%
+    ),
+    linear-gradient(151deg, #0c4a49 0%, #093a3c 45%, #062a2f 100%);
 }
 
 /* ---------- Pond shell ---------- */
@@ -383,6 +500,44 @@
   border-radius: 6px;
 }
 
+/* The flow slot of a frog that was nudged with position: relative or a
+   transform. Its paint moved; the space it holds in the pond did not. */
+.layout-slot {
+  position: absolute;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.layout-slot__frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 1px dashed rgba(247, 241, 221, 0.45);
+  border-radius: 6px;
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(247, 241, 221, 0.08) 0 2px,
+    transparent 2px 7px
+  );
+}
+
+.layout-slot__tag {
+  position: absolute;
+  z-index: 50;
+  left: 50%;
+  bottom: 2px;
+  transform: translateX(-50%);
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(5, 43, 39, 0.82);
+  color: rgba(247, 241, 221, 0.75);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
 .pond-inspector-frame__tag {
   position: absolute;
   top: 0;
@@ -443,6 +598,264 @@
   bottom: 0;
   width: var(--bm-margin-right, 0px);
   writing-mode: vertical-rl;
+}
+
+/* ---------- Flex + grid inspectors ---------- */
+
+/* Both layout inspectors live in the pond's padding box. Violet marks grid
+   tracks, rose marks flex geometry, so they never read as box-model bands. */
+.layout-inspector {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  --grid-ink: #d6bcff;
+  --grid-soft: rgba(185, 140, 255, 0.16);
+  --flex-ink: #ffb9d0;
+  --flex-soft: rgba(255, 158, 196, 0.12);
+}
+
+.layout-inspector__notice {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 9px;
+  border: 1px solid rgba(247, 241, 221, 0.22);
+  border-radius: 999px;
+  background: rgba(5, 43, 39, 0.9);
+  color: rgba(247, 241, 221, 0.78);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.layout-inspector__notice code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #f7e6b0;
+}
+
+.layout-inspector--grid .layout-inspector__notice {
+  border-color: rgba(214, 188, 255, 0.4);
+}
+
+.layout-inspector--flex .layout-inspector__notice {
+  border-color: rgba(255, 185, 208, 0.4);
+}
+
+/* Grid: container bounds, track lines, line numbers, sizes and gaps. */
+
+.grid-inspector__bounds {
+  position: absolute;
+  border: 1px solid rgba(214, 188, 255, 0.9);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(9, 30, 28, 0.35);
+}
+
+.grid-inspector__line {
+  position: absolute;
+  opacity: 0.8;
+}
+
+.grid-inspector__line--v {
+  width: 1px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--grid-ink) 0 4px,
+    transparent 4px 8px
+  );
+}
+
+.grid-inspector__line--h {
+  height: 1px;
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--grid-ink) 0 4px,
+    transparent 4px 8px
+  );
+}
+
+.grid-inspector__number {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 14px;
+  height: 13px;
+  padding: 0 3px;
+  border: 1px solid rgba(214, 188, 255, 0.5);
+  border-radius: 3px;
+  background: rgba(5, 43, 39, 0.92);
+  color: var(--grid-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+}
+
+.grid-inspector__number--bottom {
+  transform: translate(-50%, 0);
+}
+
+.grid-inspector__number--left {
+  transform: translate(-100%, -50%);
+}
+
+.grid-inspector__number--right {
+  transform: translate(0, -50%);
+}
+
+.grid-inspector__track {
+  position: absolute;
+  padding: 1px 3px;
+  border-radius: 3px;
+  background: rgba(5, 43, 39, 0.78);
+  color: rgba(226, 214, 255, 0.92);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transform: translate(-50%, 0);
+}
+
+.grid-inspector__track--row {
+  transform: translate(0, -50%);
+}
+
+.grid-inspector__gap {
+  position: absolute;
+  background-color: var(--grid-soft);
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(185, 140, 255, 0.32) 0 2px,
+    transparent 2px 6px
+  );
+}
+
+.grid-inspector__area {
+  position: absolute;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(5, 43, 39, 0.55);
+  color: rgba(232, 222, 255, 0.9);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+/* Flex: content bounds, item boxes, order badges and free space. */
+
+.flex-inspector__bounds {
+  position: absolute;
+  border: 1px dashed rgba(255, 185, 208, 0.7);
+  border-radius: 3px;
+}
+
+.flex-inspector__item {
+  position: absolute;
+  border: 1px dashed rgba(255, 185, 208, 0.7);
+  border-radius: 5px;
+  background: var(--flex-soft);
+}
+
+.flex-inspector__badge {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 13px;
+  height: 13px;
+  padding: 0 2px;
+  border: 1px solid rgba(255, 185, 208, 0.6);
+  border-radius: 999px;
+  background: rgba(5, 43, 39, 0.92);
+  color: var(--flex-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.flex-inspector__space {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--flex-soft);
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 158, 196, 0.26) 0 2px,
+    transparent 2px 6px
+  );
+}
+
+.flex-inspector__space-label {
+  color: rgba(255, 220, 232, 0.9);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 7px;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(4, 29, 26, 0.95);
+  white-space: nowrap;
+}
+
+/* Shared legend card for both inspectors. */
+
+.layout-inspector__legend {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-width: calc(100% - 16px);
+  padding: 5px 8px;
+  border: 1px solid rgba(247, 241, 221, 0.14);
+  border-radius: 7px;
+  background: rgba(5, 43, 39, 0.84);
+  color: rgba(247, 241, 221, 0.55);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8px;
+  line-height: 1.55;
+  white-space: nowrap;
+  backdrop-filter: blur(4px);
+}
+
+.layout-inspector__legend-title {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.layout-inspector--grid .layout-inspector__legend-title {
+  color: var(--grid-ink);
+}
+
+.layout-inspector--flex .layout-inspector__legend-title {
+  color: var(--flex-ink);
+}
+
+.layout-inspector__legend-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.layout-inspector__legend-key {
+  color: rgba(247, 241, 221, 0.38);
+}
+
+.layout-inspector__legend b {
+  color: rgba(247, 241, 221, 0.92);
+  font-weight: 700;
 }
 
 .pond-shake {

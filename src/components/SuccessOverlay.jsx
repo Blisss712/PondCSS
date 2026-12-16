@@ -178,7 +178,7 @@ export default function SuccessOverlay({
                 ref={primaryRef}
                 type="button"
                 onClick={onPrimary}
-                className="group inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-[#0d3a30] bg-moss px-4 text-[12px] font-extrabold text-cream shadow-[0_4px_0_#0d3a30] transition hover:-translate-y-0.5 hover:bg-[#347a5d] hover:shadow-[0_5px_0_#0d3a30] active:translate-y-0 active:shadow-[0_2px_0_#0d3a30] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunny focus-visible:ring-offset-2 focus-visible:ring-offset-parchment"
+                className="btn-primary group inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-[12px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunny focus-visible:ring-offset-2 focus-visible:ring-offset-parchment"
               >
                 {isFinal ? (
                   <>

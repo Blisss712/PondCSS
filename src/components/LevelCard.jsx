@@ -62,7 +62,7 @@ export default function LevelCard({
             aria-expanded={showHint}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[10px] font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunny focus-visible:ring-offset-2 focus-visible:ring-offset-parchment ${
               showHint
-                ? "border-sunny/50 bg-sunny/20 text-[#7d5a15]"
+                ? "border-sunny/50 bg-sunny/20 text-honey-deep"
                 : "border-ink/10 bg-transparent text-ink/40 hover:border-ink/20 hover:text-ink/70"
             }`}
           >
@@ -76,18 +76,18 @@ export default function LevelCard({
             <div className="flex items-start gap-2.5">
               <Lightbulb
                 size={15}
-                className="mt-0.5 shrink-0 text-[#a77a17]"
+                className="mt-0.5 shrink-0 text-honey"
                 strokeWidth={2.4}
               />
               <div className="min-w-0">
-                <p className="text-[11.5px] font-medium leading-5 text-[#6f5216]">
+                <p className="text-[11.5px] font-medium leading-5 text-honey-ink">
                   <InlineText text={level.hint} />
                 </p>
                 {attempts >= 2 && (
                   <button
                     type="button"
                     onClick={onReveal}
-                    className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-extrabold text-[#7a5b17] underline decoration-[#a77a17]/35 underline-offset-2 transition hover:text-ink"
+                    className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-extrabold text-honey-deep underline decoration-honey/35 underline-offset-2 transition hover:text-ink"
                   >
                     <Sparkles size={11} />
                     Reveal the CSS

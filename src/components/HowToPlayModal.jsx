@@ -5,6 +5,7 @@ import {
   ArrowRight,
   CornerDownLeft,
   Eye,
+  Grid3x3,
   MoveHorizontal,
   Sparkles,
   SquareDashedMousePointer,
@@ -40,8 +41,14 @@ const steps = [
   {
     number: "05",
     title: "Inspect the box model",
-    body: "Hold the Box model button — or hold B — to highlight each frog's margin, border, padding and content box. The pond outline and the space an auto margin takes are shown too. Release to hide it.",
+    body: "Hold the Inspect button — or hold I — to highlight each frog's margin, border, padding and content box. The pond outline and the space an auto margin takes are shown too. When a frog is nudged with position: relative or a transform, a dashed “space kept” outline marks the flow slot it still occupies. Release to hide it.",
     icon: SquareDashedMousePointer,
+  },
+  {
+    number: "06",
+    title: "Trace flex & grid",
+    body: "Hold the Grid button — or hold G — to draw the pond's grid lines, numbered lines, track sizes and gaps, plus any named areas. Hold Flex — or hold F — to see the main and cross axes, each item's box and visual order, and the free space that justify-content creates. Release to hide it.",
+    icon: Grid3x3,
   },
 ];
 
@@ -197,7 +204,7 @@ export default function HowToPlayModal({ open, onClose }) {
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-[#0d3a30] bg-moss px-6 text-[12px] font-extrabold text-cream shadow-[0_4px_0_#0d3a30] transition hover:-translate-y-0.5 hover:bg-[#347a5d] hover:shadow-[0_5px_0_#0d3a30] active:translate-y-0 active:shadow-[0_2px_0_#0d3a30] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunny focus-visible:ring-offset-2"
+              className="btn-primary inline-flex h-11 items-center justify-center gap-2 rounded-xl px-6 text-[12px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunny focus-visible:ring-offset-2"
             >
               Let&apos;s hop
               <ArrowRight size={15} strokeWidth={2.8} />

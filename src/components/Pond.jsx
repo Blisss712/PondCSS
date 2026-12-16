@@ -1,7 +1,14 @@
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { BASE_POND_STYLE, colorFor } from "../data/levels";
-import { Eye, EyeOff, SquareDashedMousePointer } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  Grid3x3,
+  MoveHorizontal,
+  SquareDashedMousePointer,
+} from "lucide-react";
 import Frog from "./Frog";
+import { FlexInspector, GridInspector } from "./LayoutInspector";
 
 function register(refs, key) {
   return (node) => {
@@ -64,6 +71,11 @@ function lengthOf(value) {
   return Number.isFinite(amount) ? amount : 0;
 }
 
+// Keep inline geometry tidy instead of exposing floating-point dust.
+function round(value) {
+  return Math.round(value * 100) / 100;
+}
+
 function readBoxMetrics(node) {
   const computed = window.getComputedStyle(node);
   const margins = [
@@ -104,8 +116,8 @@ function readBoxMetrics(node) {
     autoSpace.bottom = Math.max(0, contentBottom - nodeRect.bottom);
   }
 
-  // Chrome reports the used pixels of a flex auto margin, so read the declared
-  // value from the inline style the game applies.
+  // A flex auto margin arrives as used pixels, so also check the inline value
+  // the game applied to know whether to tag it "auto".
   const declared = [
     node.style.marginTop,
     node.style.marginRight,
@@ -113,20 +125,21 @@ function readBoxMetrics(node) {
     node.style.marginLeft,
   ];
 
+  // Fall back to the measured free space when the computed value stays "auto".
+  const marginPx = margins.map((value, index) => {
+    const usedPx = Number.parseFloat(value);
+    if (Number.isFinite(usedPx)) return usedPx;
+    const isAuto = value === "auto" || declared[index] === "auto";
+    return isAuto ? autoSpace[SIDES[index]] : 0;
+  });
+
   const auto = {};
   const margin = margins.map((value, index) => {
     const side = SIDES[index];
-    const usedPx = Number.parseFloat(value);
     const isAuto = value === "auto" || declared[index] === "auto";
-    // Auto margins take the free space, so measure that space directly.
-    const space = isAuto
-      ? autoSpace[side]
-      : Number.isFinite(usedPx)
-        ? usedPx
-        : 0;
     // A gap under a few pixels has no room for a readable "auto" tag.
-    auto[side] = isAuto && space >= 8;
-    return isAuto ? `${Math.round(space)}px` : asPx(value);
+    auto[side] = isAuto && marginPx[index] >= 8;
+    return isAuto ? `${Math.round(marginPx[index])}px` : asPx(value);
   });
 
   return {
@@ -144,6 +157,78 @@ function readBoxMetrics(node) {
     ].map(asPx),
     margin,
     auto,
+    slot: readLayoutSlot(node, computed),
+  };
+}
+
+// Relative offsets and transforms move the painted box while the element keeps
+// its place in the flow. Measure that untouched slot so the inspector can show
+// where the frog still sits, in pond coordinates.
+function readLayoutSlot(node, computed) {
+  const pond = node.parentElement;
+  if (!pond || !hasVisualOffset(computed)) return null;
+
+  // Drop the visual-only offset for one synchronous measurement, then restore
+  // the inline styles React applied.
+  const appliedPosition = node.style.position;
+  const appliedTransform = node.style.transform;
+  let layout;
+  try {
+    node.style.position = "static";
+    node.style.transform = "none";
+    layout = node.getBoundingClientRect();
+  } finally {
+    node.style.position = appliedPosition;
+    node.style.transform = appliedTransform;
+  }
+
+  const pondRect = pond.getBoundingClientRect();
+  const pondStyle = window.getComputedStyle(pond);
+  // Absolutely positioned children are placed against the pond's padding box.
+  const originLeft = pondRect.left + lengthOf(pondStyle.borderLeftWidth);
+  const originTop = pondRect.top + lengthOf(pondStyle.borderTopWidth);
+
+  return {
+    left: `${round(layout.left - originLeft)}px`,
+    top: `${round(layout.top - originTop)}px`,
+    width: `${round(layout.width)}px`,
+    height: `${round(layout.height)}px`,
+  };
+}
+
+// Rotation and scaling change the painted box but not its flow slot; only a
+// relative offset or a translate moves the element away from that slot.
+function hasVisualOffset(computed) {
+  const { x, y } = translationOf(computed.transform);
+  if (Math.hypot(x, y) >= 0.5) return true;
+
+  if (computed.position !== "relative" && computed.position !== "sticky") {
+    return false;
+  }
+
+  const offsetX =
+    computed.left !== "auto"
+      ? lengthOf(computed.left)
+      : -lengthOf(computed.right);
+  const offsetY =
+    computed.top !== "auto"
+      ? lengthOf(computed.top)
+      : -lengthOf(computed.bottom);
+  return Math.hypot(offsetX, offsetY) >= 0.5;
+}
+
+// The translation part of a computed transform matrix. Transform-origin does
+// not touch it, so rotate() and scale() report zero here.
+function translationOf(transform) {
+  const match = /^matrix(3d)?\((.+)\)$/.exec(transform ?? "");
+  if (!match) return { x: 0, y: 0 };
+
+  const parts = match[2].split(",").map(Number);
+  const x = match[1] ? parts[12] : parts[4];
+  const y = match[1] ? parts[13] : parts[5];
+  return {
+    x: Number.isFinite(x) ? x : 0,
+    y: Number.isFinite(y) ? y : 0,
   };
 }
 
@@ -216,6 +301,84 @@ function ContainerBox({ metrics }) {
   );
 }
 
+// The element's flow place, drawn where it sits before relative offsets or
+// transforms push the painted box somewhere else. The box model is painted
+// here too, because margins still take space at this spot, not at the moved
+// paint.
+function LayoutSlot({ metrics }) {
+  if (!metrics?.slot) return null;
+
+  return (
+    <div className="layout-slot" style={metrics.slot} aria-hidden="true">
+      <span className="layout-slot__frame" />
+      <BoxModelOverlay metrics={metrics} />
+      <span className="layout-slot__tag">space kept</span>
+    </div>
+  );
+}
+
+const HOLD_ACTIVE = {
+  sky: "border-sky/60 bg-sky/20 text-sky",
+  grid: "border-[#d6bcff]/60 bg-[#d6bcff]/20 text-[#e4d4ff]",
+  flex: "border-[#ffb9d0]/60 bg-[#ffb9d0]/20 text-[#ffd7e4]",
+};
+
+// The topbar buttons are momentary: hold to reveal, release to hide. Keeping
+// the gesture in one place makes the keyboard shortcuts and the buttons agree.
+function HoldButton({
+  active,
+  icon: Icon,
+  label,
+  activeLabel,
+  title,
+  tone,
+  onStart,
+  onEnd,
+}) {
+  return (
+    <button
+      type="button"
+      onPointerDown={(event) => {
+        event.preventDefault();
+        try {
+          event.currentTarget.setPointerCapture?.(event.pointerId);
+        } catch {
+          // Synthetic pointers may not have an active capture target.
+        }
+        onStart?.();
+      }}
+      onPointerUp={() => onEnd?.()}
+      onPointerCancel={() => onEnd?.()}
+      onLostPointerCapture={() => onEnd?.()}
+      onKeyDown={(event) => {
+        if ((event.key === " " || event.key === "Enter") && !event.repeat) {
+          event.preventDefault();
+          onStart?.();
+        }
+      }}
+      onKeyUp={(event) => {
+        if (event.key === " " || event.key === "Enter") {
+          event.preventDefault();
+          onEnd?.();
+        }
+      }}
+      onBlur={() => onEnd?.()}
+      onContextMenu={(event) => event.preventDefault()}
+      aria-pressed={active}
+      aria-label={title}
+      title={title}
+      className={`inline-flex h-7 touch-none select-none items-center gap-1.5 whitespace-nowrap rounded-lg border px-2 text-[9px] font-extrabold uppercase tracking-[0.13em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunny/70 ${
+        active
+          ? HOLD_ACTIVE[tone]
+          : "border-cream/15 bg-cream/[0.06] text-cream/50 hover:border-cream/30 hover:text-cream/80"
+      }`}
+    >
+      <Icon size={12} strokeWidth={2.6} />
+      <span className="hidden sm:inline">{active ? activeLabel : label}</span>
+    </button>
+  );
+}
+
 function PondDecor() {
   return (
     <>
@@ -274,10 +437,17 @@ export default function Pond({
   inspecting = false,
   onInspectStart,
   onInspectEnd,
+  inspectingGrid = false,
+  onGridStart,
+  onGridEnd,
+  inspectingFlex = false,
+  onFlexStart,
+  onFlexEnd,
   children,
 }) {
   const [boxMetrics, setBoxMetrics] = useState({});
   const [containerMetrics, setContainerMetrics] = useState(null);
+  const pondRef = useRef(null);
 
   const targetPondStyle = { ...BASE_POND_STYLE, ...(level.solution.pond ?? {}) };
   const playerPondStyle = {
@@ -341,48 +511,36 @@ export default function Pond({
             <span className="target-legend-ring" aria-hidden="true" />
             Match the dashed pads
           </div>
-          <button
-            type="button"
-            onPointerDown={(event) => {
-              event.preventDefault();
-              try {
-                event.currentTarget.setPointerCapture?.(event.pointerId);
-              } catch {
-                // Synthetic pointers may not have an active capture target.
-              }
-              onInspectStart?.();
-            }}
-            onPointerUp={() => onInspectEnd?.()}
-            onPointerCancel={() => onInspectEnd?.()}
-            onLostPointerCapture={() => onInspectEnd?.()}
-            onKeyDown={(event) => {
-              if ((event.key === " " || event.key === "Enter") && !event.repeat) {
-                event.preventDefault();
-                onInspectStart?.();
-              }
-            }}
-            onKeyUp={(event) => {
-              if (event.key === " " || event.key === "Enter") {
-                event.preventDefault();
-                onInspectEnd?.();
-              }
-            }}
-            onBlur={() => onInspectEnd?.()}
-            onContextMenu={(event) => event.preventDefault()}
-            aria-pressed={inspecting}
-            aria-label="Hold to inspect the box model, the pond box and auto margins (or hold B)"
-            title="Hold to inspect the box model, the pond box and auto margins (or hold B)"
-            className={`inline-flex h-7 touch-none select-none items-center gap-1.5 whitespace-nowrap rounded-lg border px-2 text-[9px] font-extrabold uppercase tracking-[0.13em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunny/70 ${
-              inspecting
-                ? "border-sky/60 bg-sky/20 text-sky"
-                : "border-cream/15 bg-cream/[0.06] text-cream/50 hover:border-cream/30 hover:text-cream/80"
-            }`}
-          >
-            <SquareDashedMousePointer size={12} strokeWidth={2.6} />
-            <span className="hidden sm:inline">
-              {inspecting ? "Inspecting" : "Box model"}
-            </span>
-          </button>
+          <HoldButton
+            active={inspecting}
+            icon={SquareDashedMousePointer}
+            label="Inspect"
+            activeLabel="Inspecting"
+            title="Hold to inspect the box model, the pond box and auto margins (or hold I)"
+            tone="sky"
+            onStart={onInspectStart}
+            onEnd={onInspectEnd}
+          />
+          <HoldButton
+            active={inspectingGrid}
+            icon={Grid3x3}
+            label="Grid"
+            activeLabel="Grid on"
+            title="Hold to trace the grid lines, track sizes and gaps (or hold G)"
+            tone="grid"
+            onStart={onGridStart}
+            onEnd={onGridEnd}
+          />
+          <HoldButton
+            active={inspectingFlex}
+            icon={MoveHorizontal}
+            label="Flex"
+            activeLabel="Flex on"
+            title="Hold to trace the flex axes, item order and free space (or hold F)"
+            tone="flex"
+            onStart={onFlexStart}
+            onEnd={onFlexEnd}
+          />
           <button
             type="button"
             onPointerDown={(event) => {
@@ -479,6 +637,7 @@ export default function Pond({
 
             <div
               id="pond"
+              ref={pondRef}
               className="pond-layer absolute inset-0 z-20"
               style={playerPondStyle}
               role="group"
@@ -546,9 +705,34 @@ export default function Pond({
                     </div>
                   </div>
 
-                  {inspecting && <BoxModelOverlay metrics={boxMetrics[color]} />}
+                  {inspecting && !boxMetrics[color]?.slot && (
+                    <BoxModelOverlay metrics={boxMetrics[color]} />
+                  )}
                 </div>
               ))}
+
+              {inspecting &&
+                level.colors.map((color) => (
+                  <LayoutSlot
+                    key={`slot-${color}`}
+                    metrics={boxMetrics[color]}
+                  />
+                ))}
+
+              {inspectingGrid && (
+                <GridInspector
+                  pondRef={pondRef}
+                  itemCount={level.colors.length}
+                  revision={peeking ? "peek" : parsed}
+                />
+              )}
+
+              {inspectingFlex && (
+                <FlexInspector
+                  pondRef={pondRef}
+                  revision={peeking ? "peek" : parsed}
+                />
+              )}
             </div>
           </div>
         </div>

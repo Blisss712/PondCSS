@@ -34,8 +34,11 @@ export default function GamePage({
   onDraftChange,
   onExitToMenu,
   onHelp,
+  onSettings,
   onReset,
   helpOpen,
+  settingsOpen,
+  nightMode,
 }) {
   const level = LEVELS[levelIndex];
   const stage = getStageOfLevel(level);
@@ -50,6 +53,8 @@ export default function GamePage({
   const [shaking, setShaking] = useState(false);
   const [peeking, setPeeking] = useState(false);
   const [inspecting, setInspecting] = useState(false);
+  const [inspectingGrid, setInspectingGrid] = useState(false);
+  const [inspectingFlex, setInspectingFlex] = useState(false);
 
   const frogRefs = useRef({});
   const targetRefs = useRef({});
@@ -71,6 +76,8 @@ export default function GamePage({
     setShaking(false);
     setPeeking(false);
     setInspecting(false);
+    setInspectingGrid(false);
+    setInspectingFlex(false);
     // The draft lookup is intentionally only tied to the level change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [levelIndex]);
@@ -93,15 +100,17 @@ export default function GamePage({
       );
     }
 
-    if (helpOpen || showSuccess) {
+    if (helpOpen || settingsOpen || showSuccess) {
       setPeeking(false);
       setInspecting(false);
+      setInspectingGrid(false);
+      setInspectingFlex(false);
     }
 
     function handleKeyDown(event) {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.repeat || isTyping(event.target)) return;
-      if (helpOpen || showSuccess) return;
+      if (helpOpen || settingsOpen || showSuccess) return;
 
       const key = event.key.toLowerCase();
       if (key === "escape") {
@@ -110,21 +119,31 @@ export default function GamePage({
       } else if (key === "p") {
         event.preventDefault();
         setPeeking(true);
-      } else if (key === "b") {
+      } else if (key === "i") {
         event.preventDefault();
         setInspecting(true);
+      } else if (key === "g") {
+        event.preventDefault();
+        setInspectingGrid(true);
+      } else if (key === "f") {
+        event.preventDefault();
+        setInspectingFlex(true);
       }
     }
 
     function release() {
       setPeeking(false);
       setInspecting(false);
+      setInspectingGrid(false);
+      setInspectingFlex(false);
     }
 
     function handleKeyUp(event) {
       const key = event.key.toLowerCase();
       if (key === "p") setPeeking(false);
-      else if (key === "b") setInspecting(false);
+      else if (key === "i") setInspecting(false);
+      else if (key === "g") setInspectingGrid(false);
+      else if (key === "f") setInspectingFlex(false);
     }
 
     window.addEventListener("keydown", handleKeyDown);
@@ -135,7 +154,7 @@ export default function GamePage({
       window.removeEventListener("keyup", handleKeyUp);
       window.removeEventListener("blur", release);
     };
-  }, [helpOpen, showSuccess]);
+  }, [helpOpen, settingsOpen, showSuccess]);
 
   useEffect(() => {
     if (!peeking) return undefined;
@@ -225,6 +244,8 @@ export default function GamePage({
       setFeedback(null);
       onSolve(level.id);
       setInspecting(false);
+      setInspectingGrid(false);
+      setInspectingFlex(false);
       setShowSuccess(true);
       return;
     }
@@ -292,9 +313,10 @@ export default function GamePage({
     <>
       <AppHeader
         onHelp={onHelp}
-        onReset={() => onReset(true)}
+        onSettings={onSettings}
         onBack={onExitToMenu}
         solvedCount={solved.size}
+        nightMode={nightMode}
       />
 
       <main className="mx-auto w-full max-w-[1320px] px-4 pb-14 sm:px-6 lg:px-8">
@@ -339,7 +361,7 @@ export default function GamePage({
                 <button
                   type="button"
                   onClick={checkPond}
-                  className="group inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-[#0c382e] bg-moss px-4 text-[12px] font-extrabold tracking-wide text-cream shadow-[0_4px_0_#0c382e] transition hover:-translate-y-0.5 hover:bg-[#347a5d] hover:shadow-[0_5px_0_#0c382e] active:translate-y-0 active:shadow-[0_2px_0_#0c382e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunny focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
+                  className="btn-primary group inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-[12px] font-extrabold tracking-wide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunny focus-visible:ring-offset-2 focus-visible:ring-offset-parchment"
                 >
                   <Check size={17} strokeWidth={3} />
                   Check pond
@@ -372,8 +394,8 @@ export default function GamePage({
                   <div
                     className={`mt-3 flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-[11.5px] font-semibold leading-5 ${
                       feedback.tone === "error"
-                        ? "border-coral/30 bg-coral/[0.09] text-[#8e4138]"
-                        : "border-moss/20 bg-mint/[0.16] text-[#295d49]"
+                        ? "border-coral/30 bg-coral/[0.09] text-coral-ink"
+                        : "border-moss/20 bg-mint/[0.16] text-moss-ink"
                     }`}
                   >
                     {feedback.tone === "error" ? (
@@ -409,6 +431,12 @@ export default function GamePage({
               inspecting={inspecting}
               onInspectStart={() => setInspecting(true)}
               onInspectEnd={() => setInspecting(false)}
+              inspectingGrid={inspectingGrid}
+              onGridStart={() => setInspectingGrid(true)}
+              onGridEnd={() => setInspectingGrid(false)}
+              inspectingFlex={inspectingFlex}
+              onFlexStart={() => setInspectingFlex(true)}
+              onFlexEnd={() => setInspectingFlex(false)}
             >
               {showSuccess && (
                 <SuccessOverlay

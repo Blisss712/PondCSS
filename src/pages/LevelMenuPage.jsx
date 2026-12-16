@@ -18,7 +18,8 @@ export default function LevelMenuPage({
   solved,
   onSelectLevel,
   onHelp,
-  onReset,
+  onSettings,
+  nightMode,
 }) {
   const activeLevel = LEVELS[levelIndex] ?? LEVELS[0];
   const nextLevel = LEVELS.find((level) => !solved.has(level.id)) ?? activeLevel;
@@ -29,8 +30,9 @@ export default function LevelMenuPage({
     <>
       <AppHeader
         onHelp={onHelp}
-        onReset={onReset}
+        onSettings={onSettings}
         solvedCount={solved.size}
+        nightMode={nightMode}
       />
 
       <main className="mx-auto w-full max-w-[1320px] px-4 pb-14 sm:px-6 lg:px-8">
@@ -90,7 +92,7 @@ export default function LevelMenuPage({
               <button
                 type="button"
                 onClick={() => onSelectLevel(nextLevel.id)}
-                className="group inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-[#0c382e] bg-moss px-5 text-[12px] font-extrabold tracking-wide text-cream shadow-[0_4px_0_#0c382e] transition hover:-translate-y-0.5 hover:bg-[#347a5d] hover:shadow-[0_5px_0_#0c382e] active:translate-y-0 active:shadow-[0_2px_0_#0c382e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunny focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
+                className="btn-primary group inline-flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-[12px] font-extrabold tracking-wide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunny focus-visible:ring-offset-2 focus-visible:ring-offset-parchment"
               >
                 <Play size={15} strokeWidth={2.8} />
                 {allDone ? "Replay a pond" : solved.size > 0 ? "Continue" : "Start playing"}
@@ -141,7 +143,7 @@ export default function LevelMenuPage({
                       style={{
                         backgroundColor: `${accent.base}22`,
                         borderColor: `${accent.base}55`,
-                        color: accent.deep,
+                        color: nightMode ? accent.glow : accent.deep,
                       }}
                     >
                       {stage.id}
@@ -187,9 +189,9 @@ export default function LevelMenuPage({
                         key={level.id}
                         type="button"
                         onClick={() => onSelectLevel(level.id)}
-                        className={`relative flex h-11 items-center justify-center rounded-xl border font-mono text-[14px] font-bold tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunny focus-visible:ring-offset-2 focus-visible:ring-offset-cream ${
+                        className={`relative flex h-11 items-center justify-center rounded-xl border font-mono text-[14px] font-bold tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunny focus-visible:ring-offset-2 focus-visible:ring-offset-parchment ${
                           current
-                            ? "border-[#0c382e] bg-moss text-cream shadow-[0_2px_0_#0c382e]"
+                            ? "level-chip-active"
                             : levelDone
                               ? "border-moss/30 bg-mint/25 text-moss hover:border-moss/50 hover:bg-mint/40"
                               : "border-ink/10 bg-parchment text-ink/45 hover:border-moss/30 hover:bg-mint/15 hover:text-ink"

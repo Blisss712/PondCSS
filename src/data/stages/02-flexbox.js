@@ -142,6 +142,7 @@ const flexbox = [
     tailwind: "flex-wrap",
     colors: ["coral", "sunny", "mint", "sky", "plum", "moss"],
     stageWidth: 400,
+    itemSize: 92,
     solution: { pond: { flexWrap: "wrap" }, items: {} },
   },
   {
@@ -174,6 +175,7 @@ const flexbox = [
     tailwind: "flex-wrap content-between",
     colors: ["coral", "sunny", "mint", "sky", "plum", "moss"],
     stageWidth: 400,
+    itemSize: 92,
     solution: {
       pond: { flexWrap: "wrap", alignContent: "space-between" },
       items: {},

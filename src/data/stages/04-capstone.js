@@ -67,6 +67,7 @@ const capstone = [
     tailwind: "flex-wrap gap-3.5 · p-1.5",
     colors: ["coral", "sunny", "mint", "sky", "plum", "moss"],
     stageWidth: 400,
+    itemSize: 92,
     matchSize: true,
     checks: [
       {

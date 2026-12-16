@@ -1,8 +1,20 @@
-import { ArrowLeft, Clock, HelpCircle, RotateCcw, Trophy } from "lucide-react";
+import {
+  ArrowLeft,
+  Clock,
+  HelpCircle,
+  Settings2,
+  Trophy,
+} from "lucide-react";
 import { TOTAL_LEVELS, TOTAL_STAGES } from "../data/levels";
 import Frog from "./Frog";
 
-export default function AppHeader({ onHelp, onReset, onBack, solvedCount }) {
+export default function AppHeader({
+  onHelp,
+  onSettings,
+  onBack,
+  solvedCount,
+  nightMode,
+}) {
   return (
     <header className="relative z-30">
       <div className="mx-auto flex w-full max-w-[1320px] items-center justify-between gap-4 px-4 pb-3 pt-4 sm:px-6 sm:pb-4 sm:pt-5 lg:px-8">
@@ -11,7 +23,7 @@ export default function AppHeader({ onHelp, onReset, onBack, solvedCount }) {
             <button
               type="button"
               onClick={onBack}
-              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-ink/10 bg-parchment/70 px-2.5 text-[11px] font-extrabold text-ink/55 transition hover:border-ink/20 hover:bg-parchment hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moss/60 focus-visible:ring-offset-2 focus-visible:ring-offset-cream sm:px-3"
+              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-ink/10 bg-parchment/70 px-2.5 text-[11px] font-extrabold text-ink/55 transition hover:border-ink/20 hover:bg-parchment hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moss/60 focus-visible:ring-offset-2 focus-visible:ring-offset-parchment sm:px-3"
               aria-label="Back to level menu"
               title="Back to level menu"
             >
@@ -50,19 +62,25 @@ export default function AppHeader({ onHelp, onReset, onBack, solvedCount }) {
           <button
             type="button"
             onClick={onHelp}
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-ink/10 bg-parchment/70 px-3 text-[11px] font-extrabold text-ink/60 transition hover:border-ink/20 hover:bg-parchment hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moss/60 focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-ink/10 bg-parchment/70 px-3 text-[11px] font-extrabold text-ink/60 transition hover:border-ink/20 hover:bg-parchment hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moss/60 focus-visible:ring-offset-2 focus-visible:ring-offset-parchment"
           >
             <HelpCircle size={16} strokeWidth={2.4} />
             <span className="hidden sm:inline">How to play</span>
           </button>
           <button
             type="button"
-            onClick={onReset}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-ink/10 bg-parchment/70 text-ink/35 transition hover:border-coral/30 hover:bg-coral/10 hover:text-coral focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral/50 focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
-            aria-label="Reset all progress"
-            title="Reset all progress"
+            onClick={onSettings}
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-ink/10 bg-parchment/70 text-ink/35 transition hover:border-moss/30 hover:bg-mint/15 hover:text-moss focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moss/50 focus-visible:ring-offset-2 focus-visible:ring-offset-parchment"
+            aria-label="Open settings"
+            title="Settings"
           >
-            <RotateCcw size={15} strokeWidth={2.4} />
+            <Settings2 size={16} strokeWidth={2.4} />
+            {nightMode && (
+              <span
+                className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full border border-parchment bg-sunny"
+                aria-hidden="true"
+              />
+            )}
           </button>
         </div>
       </div>

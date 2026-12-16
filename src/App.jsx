@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import HowToPlayModal from "./components/HowToPlayModal";
+import SettingsModal from "./components/SettingsModal";
 import { levelIndexOfId } from "./data/levels";
 import { STORAGE_KEY, loadSave } from "./lib/save";
+import { loadSettings, saveSettings } from "./lib/settings";
 import GamePage from "./pages/GamePage";
 import LevelMenuPage from "./pages/LevelMenuPage";
 
 const DEFAULT_TITLE = "Pondflex — a tiny flexbox game";
+const THEME_COLORS = { day: "#f4efe2", night: "#061a16" };
 
 export default function App() {
   const [initial] = useState(() => {
@@ -17,8 +20,23 @@ export default function App() {
   const [levelIndex, setLevelIndex] = useState(initial.levelIndex);
   const [solved, setSolved] = useState(initial.solved);
   const [drafts, setDrafts] = useState(initial.drafts);
+  const [settings, setSettings] = useState(loadSettings);
   const [showHelp, setShowHelp] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   const [resetKey, setResetKey] = useState(0);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = settings.nightMode
+      ? "night"
+      : "day";
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute(
+        "content",
+        settings.nightMode ? THEME_COLORS.night : THEME_COLORS.day,
+      );
+    saveSettings(settings);
+  }, [settings]);
 
   useEffect(() => {
     try {
@@ -78,8 +96,16 @@ export default function App() {
     setDrafts({});
     setLevelIndex(0);
     setShowHelp(false);
+    setShowSettings(false);
     setResetKey((current) => current + 1);
     window.scrollTo({ top: 0 });
+  }
+
+  function toggleNightMode() {
+    setSettings((current) => ({
+      ...current,
+      nightMode: !current.nightMode,
+    }));
   }
 
   return (
@@ -90,7 +116,8 @@ export default function App() {
           solved={solved}
           onSelectLevel={openLevel}
           onHelp={() => setShowHelp(true)}
-          onReset={() => resetGame(true)}
+          onSettings={() => setShowSettings(true)}
+          nightMode={settings.nightMode}
         />
       ) : (
         <GamePage
@@ -103,12 +130,22 @@ export default function App() {
           onDraftChange={changeDraft}
           onExitToMenu={exitToMenu}
           onHelp={() => setShowHelp(true)}
+          onSettings={() => setShowSettings(true)}
           onReset={resetGame}
           helpOpen={showHelp}
+          settingsOpen={showSettings}
+          nightMode={settings.nightMode}
         />
       )}
 
       <HowToPlayModal open={showHelp} onClose={() => setShowHelp(false)} />
+      <SettingsModal
+        open={showSettings}
+        onClose={() => setShowSettings(false)}
+        nightMode={settings.nightMode}
+        onToggleNightMode={toggleNightMode}
+        onReset={() => resetGame(true)}
+      />
     </div>
   );
 }

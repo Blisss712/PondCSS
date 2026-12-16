@@ -16,6 +16,19 @@
       rel="stylesheet"
     />
     <title>Pondflex — a tiny flexbox game</title>
+    <script>
+      // Apply the saved theme before first paint to avoid a light flash.
+      try {
+        var savedSettings = JSON.parse(
+          localStorage.getItem("pondflex.settings.v1") || "null",
+        );
+        if (savedSettings && savedSettings.nightMode === true) {
+          document.documentElement.dataset.theme = "night";
+        }
+      } catch (error) {
+        // React applies the saved theme once it mounts.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
