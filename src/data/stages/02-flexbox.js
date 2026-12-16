@@ -9,7 +9,6 @@ const flexbox = [
       "`justify-content` aligns items along the main axis (left → right by default). `flex-end` packs them at the end.",
     lesson:
       "`justify-content: flex-end` packs items against the end of the main axis.",
-    tailwind: "justify-end",
     colors: ["coral"],
     solution: { pond: { justifyContent: "flex-end" }, items: {} },
   },
@@ -22,7 +21,6 @@ const flexbox = [
     hint: "`center` gathers flex items in the middle of the main axis.",
     lesson:
       "`justify-content: center` gathers items in the middle of the main axis.",
-    tailwind: "justify-center",
     colors: ["sky", "coral", "mint"],
     solution: { pond: { justifyContent: "center" }, items: {} },
   },
@@ -36,7 +34,6 @@ const flexbox = [
       "`space-between` puts equal space between items. The first and last frogs hug the edges.",
     lesson:
       "`justify-content: space-between` spreads items apart, with the first and last at the edges.",
-    tailwind: "justify-between",
     colors: ["coral", "sunny", "mint", "sky"],
     solution: { pond: { justifyContent: "space-between" }, items: {} },
   },
@@ -50,7 +47,6 @@ const flexbox = [
       "`space-around` gives every item equal space either side. The edge gaps are half the size of the gaps between frogs.",
     lesson:
       "`justify-content: space-around` gives each item equal space on both sides.",
-    tailwind: "justify-around",
     colors: ["coral", "sunny", "mint", "sky"],
     solution: { pond: { justifyContent: "space-around" }, items: {} },
   },
@@ -64,7 +60,6 @@ const flexbox = [
       "`align-items` aligns items on the cross axis (top → bottom by default). `flex-end` sends them to the bottom.",
     lesson:
       "`align-items: flex-end` aligns all items against the end of the cross axis.",
-    tailwind: "items-end",
     colors: ["mint", "sky"],
     solution: { pond: { alignItems: "flex-end" }, items: {} },
   },
@@ -78,7 +73,6 @@ const flexbox = [
       "Combine `justify-content: center` for left/right with `align-items: center` for top/bottom.",
     lesson:
       "Centering both axes takes `justify-content: center` + `align-items: center`.",
-    tailwind: "justify-center items-center",
     colors: ["plum"],
     solution: {
       pond: { justifyContent: "center", alignItems: "center" },
@@ -95,7 +89,6 @@ const flexbox = [
       "`flex-direction: row-reverse` flips the main axis, so items lay out right → left.",
     lesson:
       "`flex-direction: row-reverse` flips the main axis to right → left.",
-    tailwind: "flex-row-reverse",
     colors: ["coral", "sunny", "mint", "sky"],
     solution: { pond: { flexDirection: "row-reverse" }, items: {} },
   },
@@ -108,7 +101,6 @@ const flexbox = [
     hint: "`flex-direction: column` makes the main axis run top → bottom.",
     lesson:
       "`flex-direction: column` turns the main axis vertical, top → bottom.",
-    tailwind: "flex-col",
     colors: ["coral", "sunny", "mint"],
     solution: { pond: { flexDirection: "column" }, items: {} },
   },
@@ -122,7 +114,6 @@ const flexbox = [
       "`align-self` lets one item override the container's cross-axis alignment. Target `.frog-sunny`.",
     lesson:
       "`align-self` overrides `align-items` for a single flex item.",
-    tailwind: "self-end",
     colors: ["coral", "sunny", "mint"],
     solution: {
       pond: { alignItems: "flex-start" },
@@ -139,7 +130,6 @@ const flexbox = [
       "Add `flex-wrap: wrap` to the pond so items that don't fit move onto another line.",
     lesson:
       "`flex-wrap: wrap` lets flex items flow onto new lines when they run out of room.",
-    tailwind: "flex-wrap",
     colors: ["coral", "sunny", "mint", "sky", "plum", "moss"],
     stageWidth: 400,
     itemSize: 92,
@@ -155,7 +145,6 @@ const flexbox = [
       "Item-level `order` changes visual order. Lower numbers come first. Target `.frog-sky`.",
     lesson:
       "`order` changes an item's visual position without changing the source order.",
-    tailwind: "-order-1",
     colors: ["coral", "sunny", "mint", "sky"],
     solution: {
       pond: { justifyContent: "center" },
@@ -172,7 +161,6 @@ const flexbox = [
       "`align-content` spaces wrapped rows on the cross axis. You'll also need `flex-wrap: wrap`.",
     lesson:
       "`align-content: space-between` spreads wrapped lines from the start to the end of the cross axis.",
-    tailwind: "flex-wrap content-between",
     colors: ["coral", "sunny", "mint", "sky", "plum", "moss"],
     stageWidth: 400,
     itemSize: 92,
@@ -191,7 +179,6 @@ const flexbox = [
       "`space-evenly` gives every item equal space around it, including at the two edges.",
     lesson:
       "`justify-content: space-evenly` makes every gap equal: edges and between items.",
-    tailwind: "justify-evenly",
     colors: ["coral", "sunny", "mint", "sky", "plum"],
     solution: { pond: { justifyContent: "space-evenly" }, items: {} },
   },
@@ -205,7 +192,6 @@ const flexbox = [
       "`gap: 18px` on `#pond` spaces flex items without margins.",
     lesson:
       "`gap` adds equal space between flex items — no margin hacks required.",
-    tailwind: "gap-[18px]",
     colors: ["coral", "sunny", "mint", "sky", "plum"],
     solution: { pond: { gap: "18px" }, items: {} },
   },
@@ -219,7 +205,6 @@ const flexbox = [
       "Combine `flex-direction: row-reverse`, `gap: 14px`, `justify-content: center`, and `align-items: center` on `#pond`.",
     lesson:
       "Direction, spacing, main-axis alignment, and cross-axis alignment can all work together on one flex container.",
-    tailwind: "flex-row-reverse gap-3.5 justify-center items-center",
     colors: ["coral", "sunny", "mint", "sky"],
     solution: {
       pond: {

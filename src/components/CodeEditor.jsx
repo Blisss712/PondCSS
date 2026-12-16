@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { AlertCircle, RotateCcw } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { AlertCircle, ChevronDown, RotateCcw } from "lucide-react";
 
 function isCommented(line) {
   const trimmed = line.trim();
@@ -31,8 +31,15 @@ export default function CodeEditor({
   const localRef = useRef(null);
   const textareaRef = inputRef ?? localRef;
   const gutterRef = useRef(null);
+  const errorListId = useId();
   const [focused, setFocused] = useState(false);
+  const [errorsOpen, setErrorsOpen] = useState(false);
   const lines = code.split("\n");
+  const showErrorList = errorsOpen && errors.length > 0;
+
+  useEffect(() => {
+    if (errors.length === 0) setErrorsOpen(false);
+  }, [errors.length]);
 
   function handleKeyDown(event) {
     if (event.key === "Escape") {
@@ -196,18 +203,67 @@ export default function CodeEditor({
         />
       </div>
 
-      <div className="flex min-h-11 items-center justify-between gap-3 border-t border-white/10 bg-black/[0.12] px-4 py-2.5">
+      <div
+        className={`flex gap-3 border-t border-white/10 bg-black/[0.12] px-4 py-2.5 ${
+          showErrorList
+            ? "items-start"
+            : "min-h-11 items-center justify-between"
+        }`}
+      >
         {errors.length ? (
-          <p
-            className="flex min-w-0 items-start gap-2 text-[11px] leading-4 text-sunny/95"
-            aria-live="polite"
-          >
-            <AlertCircle className="mt-0.5 shrink-0" size={13} />
-            <span className="truncate">
-              {errors[0]}
-              {errors.length > 1 ? ` (+${errors.length - 1} more)` : ""}
-            </span>
-          </p>
+          <div className="min-w-0 flex-1">
+            <button
+              type="button"
+              onClick={() => setErrorsOpen((open) => !open)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape" && showErrorList) {
+                  event.preventDefault();
+                  setErrorsOpen(false);
+                }
+              }}
+              aria-expanded={showErrorList}
+              aria-controls={errorListId}
+              className="group flex w-full items-start gap-2 rounded-md text-left text-[11px] leading-4 text-sunny/95 transition-colors hover:text-sunny focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunny/60"
+              title={showErrorList ? "Hide CSS issues" : "Show all CSS issues"}
+            >
+              <AlertCircle className="mt-0.5 shrink-0" size={13} />
+              <span
+                aria-live="polite"
+                className={`min-w-0 flex-1 ${showErrorList ? "" : "truncate"}`}
+              >
+                {showErrorList
+                  ? `${errors.length} CSS issue${errors.length === 1 ? "" : "s"}`
+                  : errors[0]}
+                {!showErrorList && errors.length > 1
+                  ? ` (+${errors.length - 1} more)`
+                  : ""}
+              </span>
+              <ChevronDown
+                aria-hidden="true"
+                size={13}
+                strokeWidth={2.6}
+                className={`mt-0.5 shrink-0 text-sunny/55 transition-transform duration-200 group-hover:text-sunny ${
+                  showErrorList ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            {showErrorList ? (
+              <ul
+                id={errorListId}
+                className="editor-error-list mt-2 max-h-28 space-y-1 overflow-y-auto pb-1 pr-1 pl-[21px] text-[11px] leading-4 text-sunny/80"
+              >
+                {errors.map((error, index) => (
+                  <li key={`${index}-${error}`} className="flex gap-1.5">
+                    <span className="shrink-0 font-mono text-[10px] text-sunny/40">
+                      {index + 1}.
+                    </span>
+                    <span className="min-w-0">{error}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
         ) : (
           <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-cream/30">
             <span className="h-1.5 w-1.5 rounded-full bg-mint/70" />

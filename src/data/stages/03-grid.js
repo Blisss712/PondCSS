@@ -9,7 +9,6 @@ const grid = [
       "Set `display: grid` and `grid-template-columns: 1fr 1fr` on `#pond`.",
     lesson:
       "`grid-template-columns` defines the grid's columns. `1fr 1fr` creates two equal tracks.",
-    tailwind: "grid grid-cols-2",
     colors: ["coral", "sky"],
     solution: {
       pond: {
@@ -29,7 +28,6 @@ const grid = [
       "Use `grid-template-columns: repeat(3, 1fr)` on the pond.",
     lesson:
       "`repeat(3, 1fr)` repeats a track definition three times — perfect for equal columns.",
-    tailwind: "grid grid-cols-3",
     colors: ["coral", "sunny", "mint"],
     solution: {
       pond: {
@@ -49,7 +47,6 @@ const grid = [
       "Set `display: grid`, `grid-template-columns: 1fr`, and `grid-template-rows: 1fr 1fr`.",
     lesson:
       "`grid-template-rows` defines row tracks. Grid gives you two dimensions to play with.",
-    tailwind: "grid grid-rows-2",
     colors: ["coral", "sky"],
     solution: {
       pond: {
@@ -70,7 +67,6 @@ const grid = [
       "Use two equal columns, two equal rows, and `gap: 24px` on `#pond`.",
     lesson:
       "In grid, `gap` spaces both rows and columns at once.",
-    tailwind: "grid grid-cols-2 grid-rows-2 gap-6",
     colors: ["coral", "sunny", "mint", "sky"],
     solution: {
       pond: {
@@ -92,7 +88,6 @@ const grid = [
       "Put `grid-column: span 2` on `.frog-sky`.",
     lesson:
       "`grid-column: span 2` makes an item cover two column tracks.",
-    tailwind: "col-span-2",
     colors: ["coral", "sky", "mint"],
     solution: {
       pond: {
@@ -113,7 +108,6 @@ const grid = [
       "Put `grid-row: span 2` on `.frog-coral`.",
     lesson:
       "`grid-row: span 2` makes an item cover two row tracks.",
-    tailwind: "row-span-2",
     colors: ["coral", "sunny", "mint"],
     solution: {
       pond: {
@@ -134,7 +128,6 @@ const grid = [
       "Use `justify-items: center` on `#pond`.",
     lesson:
       "`justify-items` aligns every grid item horizontally inside its cell.",
-    tailwind: "justify-items-center",
     colors: ["coral", "sunny", "mint", "sky"],
     solution: {
       pond: {
@@ -156,7 +149,6 @@ const grid = [
       "Use `justify-items: end` on `#pond`.",
     lesson:
       "`justify-items: end` aligns grid items against the end of their column.",
-    tailwind: "justify-items-end",
     colors: ["coral", "sunny", "mint", "sky"],
     solution: {
       pond: {
@@ -178,7 +170,6 @@ const grid = [
       "Use `align-items: center` on `#pond` in grid mode.",
     lesson:
       "In grid, `align-items` centers items vertically inside their row tracks.",
-    tailwind: "items-center",
     colors: ["coral", "sunny", "mint", "sky"],
     solution: {
       pond: {
@@ -200,7 +191,6 @@ const grid = [
       "Use `align-items: end` on `#pond`.",
     lesson:
       "`align-items: end` aligns grid items against the bottom of their row.",
-    tailwind: "items-end",
     colors: ["coral", "sunny", "mint", "sky"],
     solution: {
       pond: {
@@ -222,8 +212,6 @@ const grid = [
       "Set `grid-template-areas: \"coral coral sky\" \"mint plum plum\"` on `#pond`, then give each frog `grid-area: <color>`.",
     lesson:
       "`grid-template-areas` lets you sketch a layout with names, and `grid-area` places items into those named regions.",
-    tailwind:
-      "grid-cols-3 [grid-template-areas:'coral_coral_sky'_'mint_plum_plum'] · [grid-area:coral]",
     colors: ["coral", "sky", "mint", "plum"],
     solution: {
       pond: {
@@ -250,7 +238,6 @@ const grid = [
       "Put `grid-column: 1 / -1` on `.frog-sunny`.",
     lesson:
       "`grid-column: 1 / -1` spans an item across every column track.",
-    tailwind: "col-span-full",
     colors: ["coral", "sunny", "mint", "sky"],
     solution: {
       pond: {
@@ -271,7 +258,6 @@ const grid = [
       "Put `grid-row: 2 / 4` on `.frog-mint`.",
     lesson:
       "Grid lines are numbered. `grid-row: 2 / 4` starts at line 2 and ends at line 4.",
-    tailwind: "row-start-2 row-end-4",
     colors: ["coral", "sunny", "mint", "sky"],
     solution: {
       pond: {
@@ -292,7 +278,6 @@ const grid = [
       "Use `grid-auto-flow: column`, `grid-template-rows: repeat(2, 1fr)`, and `grid-auto-columns: 1fr` on `#pond`.",
     lesson:
       "`grid-auto-flow: column` fills columns before rows. It changes the direction auto-placed items travel.",
-    tailwind: "grid grid-flow-col grid-rows-2 auto-cols-fr",
     colors: ["coral", "sunny", "mint", "sky"],
     solution: {
       pond: {
@@ -314,8 +299,6 @@ const grid = [
       "Use `grid-template-columns: repeat(3, 1fr)`, `grid-template-rows: repeat(2, 1fr)`, `gap: 16px`, then `grid-column: span 2` on Sunny and `justify-self: end` on Mint.",
     lesson:
       "Tracks, gaps, spans, and per-item alignment combine to place every item precisely.",
-    tailwind:
-      "grid grid-cols-3 grid-rows-2 gap-4 · col-span-2 · justify-self-end",
     colors: ["coral", "sunny", "mint", "sky"],
     solution: {
       pond: {

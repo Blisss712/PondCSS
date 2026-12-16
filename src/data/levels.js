@@ -74,7 +74,7 @@ const stageDefinitions = [
     name: "Flexbox",
     tagline: "Rows, columns, wrapping & alignment",
     summary:
-      "You can place, reverse, wrap, reorder, and align flex items on both axes — and map every move to a Tailwind utility.",
+      "You can place, reverse, wrap, reorder, and align flex items on both axes.",
     accent: "mint",
     levels: flexbox,
   },

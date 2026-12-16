@@ -9,8 +9,6 @@ const capstone = [
       "Keep `#pond` as a flex row with `justify-content: space-between` and `align-items: center`, then give `.frog-coral` a width of 140px and a height of 110px.",
     lesson:
       "Flex layout positions items; width and height still control each item's own box.",
-    tailwind:
-      "flex justify-between items-center · w-[140px] h-[110px]",
     colors: ["coral", "sky"],
     matchSize: true,
     solution: {
@@ -28,7 +26,6 @@ const capstone = [
       "Use `margin-left: auto` and `border: 4px solid #6aafe8` on `.frog-sky`.",
     lesson:
       "Auto margins can push one flex item away from the rest, while a border wraps its box.",
-    tailwind: "ml-auto border-4 border-sky",
     colors: ["coral", "sky"],
     matchSize: true,
     checks: [
@@ -64,7 +61,6 @@ const capstone = [
       "Put `flex-wrap: wrap` and `gap: 14px` on `#pond`, then `padding: 6px` on every `.frog-<color>`.",
     lesson:
       "Wrapping, gap, and padding work together to keep a crowded flex row readable.",
-    tailwind: "flex-wrap gap-3.5 · p-1.5",
     colors: ["coral", "sunny", "mint", "sky", "plum", "moss"],
     stageWidth: 400,
     itemSize: 92,
@@ -100,8 +96,6 @@ const capstone = [
       "Use `display: grid`, two equal columns and rows, `gap: 10px`, then `padding: 12px` on `.frog-mint`.",
     lesson:
       "Grid places the item; padding changes the item's own box inside its cell.",
-    tailwind:
-      "grid grid-cols-2 grid-rows-2 gap-2.5 · p-3",
     colors: ["coral", "sunny", "mint", "sky"],
     matchSize: true,
     checks: [
@@ -133,8 +127,6 @@ const capstone = [
       "Use `flex-direction: column` and `gap: 12px` on `#pond`, then `align-self: end` and `width: 150px` on `.frog-coral`.",
     lesson:
       "A column flex container can still have one item override its cross-axis alignment and size.",
-    tailwind:
-      "flex-col gap-3 · self-end w-[150px]",
     colors: ["coral", "sunny", "mint"],
     matchSize: true,
     solution: {
@@ -152,8 +144,6 @@ const capstone = [
       "Set `grid-template-areas: \"coral sky\" \"mint sky\"` on `#pond`, place each frog with `grid-area`, then style `.frog-sky` with `border: 4px solid #6aafe8` and `border-radius: 24px`.",
     lesson:
       "Named areas solve placement; border and radius style the item's box without moving it.",
-    tailwind:
-      "grid grid-cols-2 [grid-template-areas:'coral_sky'_'mint_sky'] · [grid-area:sky] border-4 border-sky rounded-3xl",
     colors: ["coral", "sky", "mint"],
     matchSize: true,
     checks: [
@@ -199,8 +189,6 @@ const capstone = [
       "Use `grid-template-columns: repeat(3, 1fr)` and three rows, then `grid-column: 1 / -1` on Sunny and `justify-self: end` on Mint.",
     lesson:
       "A full-row span and a per-item justify-self can shape one grid in two directions.",
-    tailwind:
-      "grid grid-cols-3 grid-rows-3 · col-span-full · justify-self-end",
     colors: ["coral", "sunny", "mint", "sky"],
     solution: {
       pond: {
@@ -224,8 +212,6 @@ const capstone = [
       "Use `flex-direction: row-reverse` and `gap: 12px` on `#pond`, `width: 120px` on `.frog-coral`, and `order: -1` on `.frog-sky`.",
     lesson:
       "Direction, order, gap, and sizing all coexist in one flex container.",
-    tailwind:
-      "flex-row-reverse gap-3 · w-[120px] · -order-1",
     colors: ["coral", "sunny", "mint", "sky"],
     matchSize: true,
     solution: {
@@ -246,8 +232,6 @@ const capstone = [
       "Use three columns and two rows, then `grid-row: 1 / 3` on `.frog-coral` and `align-self: end` on `.frog-sky`.",
     lesson:
       "Line-based spans select tracks; align-self adjusts one item inside its cell.",
-    tailwind:
-      "grid grid-cols-3 grid-rows-2 · row-start-1 row-end-3 · self-end",
     colors: ["coral", "sky", "mint"],
     solution: {
       pond: {
@@ -271,7 +255,6 @@ const capstone = [
       "Use `justify-content: center` on `#pond`, then `margin-left: 24px` and `background-color: #6aafe8` on `.frog-sky`.",
     lesson:
       "Margins create outer space; background-color paints the inside of the box.",
-    tailwind: "justify-center ml-6 bg-sky",
     colors: ["coral", "sky", "mint"],
     checks: [
       {
@@ -299,8 +282,6 @@ const capstone = [
       "Use `justify-content: space-around` on `#pond`, then `width: 120px` and `transform: rotate(-8deg)` on `.frog-mint`.",
     lesson:
       "Rotation is visual only; width still changes the item's box that gets rotated.",
-    tailwind:
-      "justify-around · w-[120px] rotate-[-8deg]",
     colors: ["coral", "mint", "sky"],
     matchSize: true,
     checks: [
@@ -329,8 +310,6 @@ const capstone = [
       "Use a 2×2 grid with `gap: 8px`, then `box-sizing: border-box`, `width: 120px`, `height: 120px`, `padding: 14px`, and `border: 4px solid #f17d69` on `.frog-coral`.",
     lesson:
       "Inside a grid cell, border-box sizing keeps an item at exactly the size you declare.",
-    tailwind:
-      "grid grid-cols-2 grid-rows-2 gap-2 · box-border w-[120px] h-[120px] p-3.5 border-4 border-coral",
     colors: ["coral", "sunny", "mint", "sky"],
     matchSize: true,
     showTargetBox: true,
@@ -385,8 +364,6 @@ const capstone = [
       "Use `justify-content: space-between` on `#pond`, then `position: relative`, `top: -20px`, `left: 26px`, and a `box-shadow` on `.frog-plum`.",
     lesson:
       "Relative offsets move an element after layout; shadows decorate the moved box.",
-    tailwind:
-      "justify-between · relative -top-5 left-[26px] shadow-lg",
     colors: ["coral", "plum"],
     checks: [
       {
@@ -426,8 +403,6 @@ const capstone = [
       "Use a 2×2 grid with `gap: 12px`, then `justify-self: center` and `opacity: 0.5` on `.frog-sky`.",
     lesson:
       "Grid alignment and visual styles are independent: opacity never changes placement.",
-    tailwind:
-      "grid grid-cols-2 grid-rows-2 gap-3 · justify-self-center opacity-50",
     colors: ["coral", "sunny", "mint", "sky"],
     checks: [
       {
@@ -459,8 +434,6 @@ const capstone = [
       "Build `grid-template-columns: repeat(3, 1fr)`, `grid-template-rows: repeat(2, 1fr)`, and `gap: 12px`. Then add `grid-column: span 2` to Coral, a 4px Mint border with 20px radius to Mint, `justify-self: end` with `opacity: 0.6` to Plum, and `align-self: end` to Sky.",
     lesson:
       "Real layouts combine tracks, gaps, spans, box styles, and per-item alignment. You just did all of it.",
-    tailwind:
-      "grid grid-cols-3 grid-rows-2 gap-3 · col-span-2 · border-4 border-mint rounded-[20px] · justify-self-end opacity-60 · self-end",
     colors: ["coral", "mint", "plum", "sky"],
     matchSize: true,
     checks: [

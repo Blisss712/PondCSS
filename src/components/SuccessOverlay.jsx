@@ -54,7 +54,7 @@ export default function SuccessOverlay({
       : "Ribbit. That's it.";
 
   const summary = isFinal
-    ? `All ${TOTAL_LEVELS} ponds across ${TOTAL_STAGES} stages are yours. You can shape a box, flex a row, place a grid, and combine all three — with a Tailwind utility for every move.`
+    ? `All ${TOTAL_LEVELS} ponds across ${TOTAL_STAGES} stages are yours. You can shape a box, flex a row, place a grid, and combine all three.`
     : isStageFinal
       ? stage.summary
       : level.lesson;
@@ -156,14 +156,6 @@ export default function SuccessOverlay({
               <pre className="overflow-x-auto px-3 py-2.5 font-mono text-[10.5px] leading-5 text-[#f6efd9]">
                 {solutionSnippet(level)}
               </pre>
-              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-white/10 bg-white/[0.03] px-3 py-2">
-                <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-cream/30">
-                  Tailwind version
-                </span>
-                <code className="max-w-[75%] text-right font-mono text-[10px] font-semibold text-sunny/90">
-                  {level.tailwind}
-                </code>
-              </div>
             </div>
 
             <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row">

@@ -915,6 +915,23 @@
   background-clip: padding-box;
 }
 
+.editor-error-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.editor-error-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.editor-error-list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(242, 195, 79, 0.25);
+}
+
+.editor-error-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(242, 195, 79, 0.4);
+}
+
 /* ---------- Success ---------- */
 
 .confetti-piece {

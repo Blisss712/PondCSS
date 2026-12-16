@@ -9,7 +9,6 @@ const basics = [
       "Set `width` on `.frog-coral`. The dashed ghost shows the exact size to match.",
     lesson:
       "`width` sets the horizontal size of an element. On a flex item it overrides the item's default width.",
-    tailwind: "w-40",
     colors: ["coral"],
     matchSize: true,
     showTargetBox: true,
@@ -25,7 +24,6 @@ const basics = [
       "Set `height` on `.frog-mint`. Width and height are independent.",
     lesson:
       "`height` sets the vertical size of an element. Together, width and height form its content box.",
-    tailwind: "h-40",
     colors: ["mint"],
     matchSize: true,
     showTargetBox: true,
@@ -41,7 +39,6 @@ const basics = [
       "Use the shorthand `padding: 16px` on `.frog-sunny`. The dashed ghost includes the padding.",
     lesson:
       "`padding` adds space inside an element, between its content and its border.",
-    tailwind: "p-4",
     colors: ["sunny"],
     matchSize: true,
     showTargetBox: true,
@@ -66,7 +63,6 @@ const basics = [
       "The shorthand is `border: 4px solid #f17d69` on `.frog-coral`.",
     lesson:
       "`border` wraps an element. Its width adds to the element's outer size unless you change box-sizing.",
-    tailwind: "border-4 border-solid border-coral",
     colors: ["coral"],
     matchSize: true,
     showTargetBox: true,
@@ -101,7 +97,6 @@ const basics = [
       "`margin-left: auto` on `.frog-sky` soaks up the free space on the left.",
     lesson:
       "`margin` adds space outside an element. An `auto` margin absorbs leftover space.",
-    tailwind: "ml-auto",
     colors: ["sky"],
     solution: { pond: {}, items: { sky: { marginLeft: "auto" } } },
   },
@@ -115,7 +110,6 @@ const basics = [
       "Use `width: 40px` and `min-width: 128px` on `.frog-moss`. `min-width` wins when they conflict.",
     lesson:
       "`min-width` sets a floor: the element can grow larger, but never smaller than that value.",
-    tailwind: "w-10 min-w-32",
     colors: ["moss"],
     matchSize: true,
     showTargetBox: true,
@@ -143,7 +137,6 @@ const basics = [
       "Use `width: 100%` with `max-width: 120px` on `.frog-plum`.",
     lesson:
       "`max-width` sets a ceiling: the element can shrink smaller, but never grow past that value.",
-    tailwind: "w-full max-w-[120px]",
     colors: ["plum"],
     matchSize: true,
     showTargetBox: true,
@@ -171,7 +164,6 @@ const basics = [
       "Set `background-color: #f2c34f` on `.frog-sunny`.",
     lesson:
       "`background-color` fills an element's padding box with a solid color.",
-    tailwind: "bg-sunny",
     colors: ["sunny"],
     showTargetBox: true,
     checks: [
@@ -198,7 +190,6 @@ const basics = [
       "Combine `border: 4px solid #f2c34f` and `border-radius: 50%` on `.frog-mint`.",
     lesson:
       "`border-radius` rounds an element's corners. At 50%, a square becomes a circle.",
-    tailwind: "rounded-full border-4 border-solid border-sunny",
     colors: ["mint"],
     matchSize: true,
     showTargetBox: true,
@@ -242,7 +233,6 @@ const basics = [
       "Set `opacity: 0.45` on `.frog-sky`. It accepts a number from 0 to 1.",
     lesson:
       "`opacity` controls how transparent an element is: 1 is solid, 0 is invisible.",
-    tailwind: "opacity-[0.45]",
     colors: ["sky"],
     checks: [
       {
@@ -266,7 +256,6 @@ const basics = [
       "Try `box-shadow: 0 0 24px 6px rgba(242, 195, 79, 0.55)` on `.frog-plum`.",
     lesson:
       "`box-shadow` draws a shadow outside an element. The third length is the blur radius.",
-    tailwind: "shadow-[0_0_24px_6px_rgba(242,195,79,0.55)]",
     colors: ["plum"],
     checks: [
       {
@@ -296,7 +285,6 @@ const basics = [
       "Use `transform: translate(36px, -18px)` on `.frog-coral`.",
     lesson:
       "`translate()` moves an element visually. Unlike margins, it does not affect surrounding layout.",
-    tailwind: "translate-x-[36px] -translate-y-[18px]",
     colors: ["coral"],
     solution: {
       pond: {},
@@ -313,7 +301,6 @@ const basics = [
       "Use `transform: rotate(12deg)` on `.frog-mint`.",
     lesson:
       "`rotate()` spins an element around its transform origin without changing layout.",
-    tailwind: "rotate-12",
     colors: ["mint"],
     showTargetBox: true,
     checks: [
@@ -340,7 +327,6 @@ const basics = [
       "Set `position: relative` plus `left: 30px` and `top: -24px` on `.frog-sky`.",
     lesson:
       "`position: relative` lets you offset an element with top, right, bottom, and left while keeping its original space.",
-    tailwind: "relative -top-6 left-[30px]",
     colors: ["sky"],
     checks: [
       {
@@ -366,8 +352,6 @@ const basics = [
       "Start with `box-sizing: border-box`, then set `width: 140px`, `height: 140px`, `padding: 20px`, `border: 6px solid #6fcaa2`, and `border-radius: 24px` on `.frog-moss`.",
     lesson:
       "`box-sizing: border-box` makes width and height include padding and border, so the outer size stays exactly what you declare.",
-    tailwind:
-      "box-border w-[140px] h-[140px] p-5 border-[6px] border-mint rounded-3xl",
     colors: ["moss"],
     matchSize: true,
     showTargetBox: true,

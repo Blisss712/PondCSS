@@ -65,10 +65,6 @@ const cheats = [
     title: "Grid",
     items: ["grid-template-columns", "grid-template-rows", "grid-template-areas", "gap", "grid-column / row", "justify / align-self"],
   },
-  {
-    title: "Tailwind",
-    items: ["w-* / h-*", "p-* / m-*", "flex / grid", "justify-* / items-*", "col-span-*", "rounded-*"],
-  },
 ];
 
 export default function HowToPlayModal({ open, onClose }) {
