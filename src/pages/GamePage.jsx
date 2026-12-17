@@ -55,6 +55,7 @@ export default function GamePage({
   const [inspecting, setInspecting] = useState(false);
   const [inspectingGrid, setInspectingGrid] = useState(false);
   const [inspectingFlex, setInspectingFlex] = useState(false);
+  const [spaceHighlight, setSpaceHighlight] = useState(null);
 
   const frogRefs = useRef({});
   const targetRefs = useRef({});
@@ -78,6 +79,7 @@ export default function GamePage({
     setInspecting(false);
     setInspectingGrid(false);
     setInspectingFlex(false);
+    setSpaceHighlight(null);
     // The draft lookup is intentionally only tied to the level change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [levelIndex]);
@@ -128,6 +130,9 @@ export default function GamePage({
       } else if (key === "f") {
         event.preventDefault();
         setInspectingFlex(true);
+      } else if (key === "a") {
+        event.preventDefault();
+        setSpaceHighlight((current) => (current === "all" ? null : "all"));
       }
     }
 
@@ -328,6 +333,13 @@ export default function GamePage({
               onToggleHint={() => setShowHint((current) => !current)}
               attempts={attempts}
               onReveal={revealSolution}
+              spaceHighlight={spaceHighlight}
+              onToggleSpace={(color) =>
+                setSpaceHighlight((current) => (current === color ? null : color))
+              }
+              onToggleAll={() =>
+                setSpaceHighlight((current) => (current === "all" ? null : "all"))
+              }
             />
 
             <section aria-labelledby="editor-heading">
@@ -437,6 +449,7 @@ export default function GamePage({
               inspectingFlex={inspectingFlex}
               onFlexStart={() => setInspectingFlex(true)}
               onFlexEnd={() => setInspectingFlex(false)}
+              spaceHighlight={spaceHighlight}
             >
               {showSuccess && (
                 <SuccessOverlay

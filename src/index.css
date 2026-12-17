@@ -303,6 +303,96 @@
   transform: rotate(-8deg);
 }
 
+/* ---------- Color palette (level card) ---------- */
+
+.color-palette {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.color-palette__swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
+}
+
+.color-palette__swatch:hover {
+  background-color: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  transform: translateY(-1px);
+}
+
+.color-palette__swatch:focus-visible {
+  outline: 2px solid var(--color-sunny);
+  outline-offset: 2px;
+}
+
+.color-palette__dot {
+  width: 11px;
+  height: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  background-color: var(--swatch-color);
+  box-shadow: 0 1px 2px rgba(22, 58, 45, 0.25);
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.color-palette__swatch--active {
+  border-color: var(--swatch-color);
+  background-color: color-mix(in srgb, var(--swatch-color) 18%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--swatch-color) 22%, transparent);
+}
+
+.color-palette__swatch--active .color-palette__dot {
+  transform: scale(1.18);
+  box-shadow: 0 0 8px 1px var(--swatch-glow);
+}
+
+.color-palette__divider {
+  width: 1px;
+  height: 12px;
+  margin: 0 1px;
+  background: color-mix(in srgb, var(--color-ink) 14%, transparent);
+}
+
+.color-palette__swatch--all {
+  width: auto;
+  min-width: 25px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 6px;
+  color: color-mix(in srgb, var(--color-ink) 50%, transparent);
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.color-palette__swatch--all:hover {
+  color: color-mix(in srgb, var(--color-ink) 78%, transparent);
+}
+
+.color-palette__swatch--all.color-palette__swatch--active {
+  border-color: var(--color-moss);
+  background-color: color-mix(in srgb, var(--color-moss) 16%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-moss) 20%, transparent);
+  color: var(--color-moss);
+}
+
 .pond-layer {
   pointer-events: none;
 }
@@ -802,6 +892,87 @@
   font-size: 7px;
   font-weight: 700;
   text-shadow: 0 1px 3px rgba(4, 29, 26, 0.95);
+  white-space: nowrap;
+}
+
+/* Space highlight: one frog's occupied grid area or flex slot. It sits just
+   below the grid/flex lines so those stay readable, and its tint comes from
+   the frog's own palette. */
+
+.layout-inspector--space {
+  z-index: 55;
+  --space-ink: #f7f1dd;
+  --space-glow: rgba(247, 241, 221, 0.4);
+}
+
+.space-inspector__fill {
+  position: absolute;
+  border: 1.5px dashed color-mix(in srgb, var(--space-ink) 78%, transparent);
+  border-radius: 5px;
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--space-ink) 16%, transparent) 0 6px,
+    color-mix(in srgb, var(--space-ink) 6%, transparent) 6px 12px
+  );
+  box-shadow:
+    inset 0 0 0 1px rgba(4, 29, 26, 0.25),
+    0 0 20px -6px var(--space-glow);
+  animation: space-inspector-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes space-inspector-pulse {
+  0%,
+  100% {
+    opacity: 0.76;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.space-inspector__label {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-width: 280px;
+  padding: 4px 7px;
+  border: 1px solid color-mix(in srgb, var(--space-ink) 55%, transparent);
+  border-radius: 7px;
+  background: rgba(5, 43, 39, 0.88);
+  color: rgba(247, 241, 221, 0.9);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8px;
+  line-height: 1.45;
+  white-space: nowrap;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.6);
+}
+
+.space-inspector__title {
+  color: var(--space-ink);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.space-inspector__detail {
+  color: rgba(247, 241, 221, 0.62);
+  font-weight: 600;
+}
+
+/* "Show all" mode: keep every frog's badge to one short line so neighboring
+   areas do not bury each other in labels. */
+
+.space-inspector__label--compact {
+  max-width: 150px;
+  padding: 2px 6px;
+  border-radius: 999px;
+}
+
+.space-inspector__label--compact .space-inspector__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 

@@ -1,4 +1,5 @@
 import { Fragment, useLayoutEffect, useState } from "react";
+import { colorFor } from "../data/levels";
 
 // The layout inspectors read the browser's used geometry instead of the
 // player's CSS, so what they paint is exactly what the browser laid out.
@@ -285,6 +286,7 @@ function readGridModel(pond, itemCount) {
   return {
     isGrid: true,
     display,
+    flow: style.gridAutoFlow || "",
     columns,
     rows,
     colGap,
@@ -384,7 +386,468 @@ function readFlexModel(pond) {
   };
 }
 
-function useMeasuredModel(pondRef, revision, readModel, itemCount) {
+// The persistent "space" highlight: one frog's occupied area, measured from
+// the browser's used layout so grid spans and flex slots read truthfully even
+// when the frog itself is painted smaller than the space it owns.
+
+function itemElement(pond, color) {
+  return Array.from(pond.children).find(
+    (node) =>
+      node.classList?.contains("pond-item") &&
+      node.classList.contains(`frog-${color}`),
+  );
+}
+
+function pondItems(pond) {
+  return Array.from(pond.children).filter((node) =>
+    node.classList?.contains("pond-item"),
+  );
+}
+
+function lineIndex(value, lineCount) {
+  const text = String(value ?? "").trim();
+  if (!/^[+-]?\d+$/.test(text)) return null;
+
+  const line = Number.parseInt(text, 10);
+  if (line === 0) return null;
+  return line > 0 ? line - 1 : lineCount + line;
+}
+
+function spanCount(value) {
+  const match = /^span\s+(\d+)$/i.exec(String(value ?? "").trim());
+  return match ? Number.parseInt(match[1], 10) : null;
+}
+
+// Resolve grid-column/row start and end into track indexes. `span` and auto
+// placement have no used line in the computed style, so callers fall back to
+// the cells the item's box actually covers.
+function resolveAxis(startValue, endValue, lineCount) {
+  const startSpan = spanCount(startValue);
+  const endSpan = spanCount(endValue);
+  let start = startSpan === null ? lineIndex(startValue, lineCount) : null;
+  let end = endSpan === null ? lineIndex(endValue, lineCount) : null;
+
+  if (startSpan !== null) {
+    if (end === null) return null;
+    start = end - startSpan;
+  }
+
+  if (endSpan !== null) {
+    if (start === null) return null;
+    end = start + endSpan;
+  }
+
+  if (start === null || end === null) return null;
+
+  start = Math.max(0, Math.min(lineCount - 1, start));
+  end = Math.max(0, Math.min(lineCount - 1, end));
+  if (end <= start) return null;
+  return { start, end };
+}
+
+function cellsForRect(start, end, lines) {
+  let first = -1;
+  let last = -1;
+
+  for (let index = 0; index < lines.length - 1; index += 1) {
+    const overlap =
+      Math.min(end, lines[index + 1]) - Math.max(start, lines[index]);
+    if (overlap > 0.5) {
+      if (first < 0) first = index;
+      last = index;
+    }
+  }
+
+  if (first < 0) return null;
+  return { start: first, end: last + 1 };
+}
+
+function areaBounds(areas, name) {
+  const target = String(name ?? "").trim();
+  if (!areas || !target) return null;
+  if (
+    target === "auto" ||
+    /^[+-]?\d+$/.test(target) ||
+    spanCount(target) !== null
+  ) {
+    return null;
+  }
+
+  let rowStart = Infinity;
+  let rowEnd = -1;
+  let colStart = Infinity;
+  let colEnd = -1;
+
+  areas.forEach((names, row) => {
+    names.forEach((cell, column) => {
+      if (cell !== target) return;
+      rowStart = Math.min(rowStart, row);
+      rowEnd = Math.max(rowEnd, row + 1);
+      colStart = Math.min(colStart, column);
+      colEnd = Math.max(colEnd, column + 1);
+    });
+  });
+
+  if (rowEnd < 0) return null;
+  return { rowStart, rowEnd, colStart, colEnd };
+}
+
+function axisLabel(startValue, endValue, range) {
+  const start = String(startValue ?? "").trim();
+  const end = String(endValue ?? "").trim();
+  if (/^(auto|span\b)/i.test(start) || /^(auto|span\b)/i.test(end)) {
+    return `${range.start + 1} / ${range.end + 1}`;
+  }
+  return `${start} / ${end}`;
+}
+
+function parseAxisPlacement(startValue, endValue, lineCount) {
+  const startSpan = spanCount(startValue);
+  const endSpan = spanCount(endValue);
+  const startLine = lineIndex(startValue, lineCount);
+  const endLine = lineIndex(endValue, lineCount);
+
+  if (startLine !== null && endLine !== null) {
+    return {
+      line: Math.min(startLine, endLine),
+      span: Math.max(1, Math.abs(endLine - startLine)),
+      definite: true,
+    };
+  }
+  if (startLine !== null) {
+    const span = endSpan ?? 1;
+    return { line: startLine, span: Math.max(1, span), definite: true };
+  }
+  if (endLine !== null) {
+    const span = startSpan ?? 1;
+    return {
+      line: Math.max(0, endLine - Math.max(1, span)),
+      span: Math.max(1, span),
+      definite: true,
+    };
+  }
+  if (startSpan !== null) return { line: null, span: startSpan, definite: false };
+  if (endSpan !== null) return { line: null, span: endSpan, definite: false };
+  return { line: null, span: 1, definite: false };
+}
+
+// Read one item's placement into grid axes, honoring named template areas.
+function readItemPlacement(node, model) {
+  const computed = window.getComputedStyle(node);
+  const named = areaBounds(model.areas, computed.gridColumnStart);
+
+  if (named) {
+    return {
+      areaName: String(computed.gridColumnStart).trim(),
+      col: {
+        line: named.colStart,
+        span: named.colEnd - named.colStart,
+        definite: true,
+      },
+      row: {
+        line: named.rowStart,
+        span: named.rowEnd - named.rowStart,
+        definite: true,
+      },
+    };
+  }
+
+  return {
+    areaName: null,
+    col: parseAxisPlacement(
+      computed.gridColumnStart,
+      computed.gridColumnEnd,
+      model.colLines.length,
+    ),
+    row: parseAxisPlacement(
+      computed.gridRowStart,
+      computed.gridRowEnd,
+      model.rowLines.length,
+    ),
+  };
+}
+
+// Mirror CSS grid auto-placement for the pond's items. Computed styles keep
+// `auto` and `span` unresolved, yet the highlight needs the real cells an item
+// lands in, so resolve placement the same way the browser lays it out.
+function placeGridItems(nodes, model) {
+  const colCount = model.columns.length;
+  const rowCount = model.rows.length;
+  if (!colCount || !rowCount) return [];
+
+  const flowColumn = /column/.test(model.flow || "");
+  const dense = /dense/.test(model.flow || "");
+  const fastCount = flowColumn ? rowCount : colCount;
+  const slowCount = flowColumn ? colCount : rowCount;
+
+  const entries = nodes.map((node) => {
+    const placement = readItemPlacement(node, model);
+    const slow = flowColumn ? placement.col : placement.row;
+    const fast = flowColumn ? placement.row : placement.col;
+    return { node, placement, slow, fast, spot: null };
+  });
+
+  const occupied = Array.from({ length: slowCount }, () =>
+    Array(fastCount).fill(false),
+  );
+
+  function withinBounds(slowStart, fastStart, slowSpan, fastSpan) {
+    return (
+      slowStart >= 0 &&
+      fastStart >= 0 &&
+      slowStart + slowSpan <= slowCount &&
+      fastStart + fastSpan <= fastCount
+    );
+  }
+
+  function fits(slowStart, fastStart, slowSpan, fastSpan) {
+    if (!withinBounds(slowStart, fastStart, slowSpan, fastSpan)) return false;
+    for (let s = slowStart; s < slowStart + slowSpan; s += 1) {
+      for (let f = fastStart; f < fastStart + fastSpan; f += 1) {
+        if (occupied[s][f]) return false;
+      }
+    }
+    return true;
+  }
+
+  function occupy(slowStart, fastStart, slowSpan, fastSpan) {
+    for (let s = slowStart; s < slowStart + slowSpan; s += 1) {
+      for (let f = fastStart; f < fastStart + fastSpan; f += 1) {
+        occupied[s][f] = true;
+      }
+    }
+  }
+
+  function place(entry, slowStart, fastStart) {
+    entry.spot = {
+      slowStart,
+      fastStart,
+      slowSpan: entry.slow.span,
+      fastSpan: entry.fast.span,
+    };
+    occupy(slowStart, fastStart, entry.slow.span, entry.fast.span);
+  }
+
+  // Definite in both axes: place as written, overlaps included.
+  for (const entry of entries) {
+    if (!entry.slow.definite || !entry.fast.definite) continue;
+    if (
+      !withinBounds(
+        entry.slow.line,
+        entry.fast.line,
+        entry.slow.span,
+        entry.fast.span,
+      )
+    ) {
+      continue;
+    }
+    place(entry, entry.slow.line, entry.fast.line);
+  }
+
+  // Definite on the line axis with auto placement on the other axis.
+  const lineCursor = Array(slowCount).fill(0);
+  for (const entry of entries) {
+    if (entry.spot || !entry.slow.definite || entry.fast.definite) continue;
+    const slowStart = entry.slow.line;
+    const slowSpan = entry.slow.span;
+    const fastSpan = entry.fast.span;
+    if (slowSpan > slowCount || fastSpan > fastCount) continue;
+    let fastStart = lineCursor[slowStart] ?? 0;
+    while (
+      fastStart + fastSpan <= fastCount &&
+      !fits(slowStart, fastStart, slowSpan, fastSpan)
+    ) {
+      fastStart += 1;
+    }
+    if (fastStart + fastSpan > fastCount) continue;
+    place(entry, slowStart, fastStart);
+    lineCursor[slowStart] = fastStart + fastSpan;
+  }
+
+  // Remaining auto-placed items travel along the flow axis.
+  let cursor = { slow: 0, fast: 0 };
+  for (const entry of entries) {
+    if (entry.spot || entry.slow.definite) continue;
+
+    const slowSpan = entry.slow.span;
+    const fastSpan = entry.fast.span;
+    if (slowSpan > slowCount || fastSpan > fastCount) continue;
+
+    if (entry.fast.definite) {
+      if (entry.fast.line < cursor.fast) cursor.slow += 1;
+      cursor.fast = entry.fast.line;
+      let slowStart = Math.max(0, cursor.slow);
+      while (
+        slowStart + slowSpan <= slowCount &&
+        !fits(slowStart, entry.fast.line, slowSpan, fastSpan)
+      ) {
+        slowStart += 1;
+      }
+      if (slowStart + slowSpan > slowCount) continue;
+      place(entry, slowStart, entry.fast.line);
+      cursor.slow = slowStart;
+      cursor.fast = entry.fast.line + fastSpan;
+    } else {
+      let slowStart = cursor.slow;
+      let fastStart = cursor.fast;
+      let found = false;
+      const limit = (slowCount + 2) * (fastCount + 2);
+
+      for (let guard = 0; guard < limit; guard += 1) {
+        if (slowStart + slowSpan > slowCount) break;
+        if (fastStart + fastSpan > fastCount) {
+          slowStart += 1;
+          fastStart = 0;
+          continue;
+        }
+        if (fits(slowStart, fastStart, slowSpan, fastSpan)) {
+          found = true;
+          break;
+        }
+        fastStart += 1;
+      }
+
+      if (!found) continue;
+      place(entry, slowStart, fastStart);
+      cursor = { slow: slowStart, fast: fastStart + fastSpan };
+    }
+
+    if (dense) cursor = { slow: 0, fast: 0 };
+  }
+
+  return entries.map((entry) => {
+    if (!entry.spot) {
+      return { node: entry.node, placement: entry.placement, spot: null };
+    }
+    const { slowStart, fastStart, slowSpan, fastSpan } = entry.spot;
+    return {
+      node: entry.node,
+      placement: entry.placement,
+      spot: flowColumn
+        ? {
+            col: { start: slowStart, end: slowStart + slowSpan },
+            row: { start: fastStart, end: fastStart + fastSpan },
+          }
+        : {
+            row: { start: slowStart, end: slowStart + slowSpan },
+            col: { start: fastStart, end: fastStart + fastSpan },
+          },
+    };
+  });
+}
+
+function readGridSpace(node, item, model, nodes) {
+  const computed = window.getComputedStyle(node);
+  const columnLines = model.colLines;
+  const rowLines = model.rowLines;
+  const placed = placeGridItems(nodes, model).find(
+    (candidate) => candidate.node === node,
+  );
+
+  let columns = placed?.spot?.col ?? null;
+  let rows = placed?.spot?.row ?? null;
+
+  // When auto-placement cannot be resolved (for example on an implicit track
+  // we could not measure), fall back to the cells the painted box covers.
+  if (!columns) {
+    columns =
+      resolveAxis(
+        computed.gridColumnStart,
+        computed.gridColumnEnd,
+        columnLines.length,
+      ) ?? cellsForRect(item.left, item.left + item.width, columnLines);
+  }
+  if (!rows) {
+    rows =
+      resolveAxis(computed.gridRowStart, computed.gridRowEnd, rowLines.length) ??
+      cellsForRect(item.top, item.top + item.height, rowLines);
+  }
+
+  if (
+    !columns ||
+    !rows ||
+    columns.end > columnLines.length - 1 ||
+    rows.end > rowLines.length - 1
+  ) {
+    return null;
+  }
+
+  const areaName = placed?.placement?.areaName ?? null;
+  const colLabel = axisLabel(
+    computed.gridColumnStart,
+    computed.gridColumnEnd,
+    columns,
+  );
+  const rowLabel = axisLabel(computed.gridRowStart, computed.gridRowEnd, rows);
+
+  const left = columnLines[columns.start];
+  const top = rowLines[rows.start];
+
+  return {
+    left,
+    top,
+    width: columnLines[columns.end] - left,
+    height: rowLines[rows.end] - top,
+    colLabel,
+    rowLabel,
+    colSpan: columns.end - columns.start,
+    rowSpan: rows.end - rows.start,
+    areaName,
+  };
+}
+
+function readFlexSpace(node, item) {
+  const computed = window.getComputedStyle(node);
+  const [top, right, bottom, left] = [
+    computed.marginTop,
+    computed.marginRight,
+    computed.marginBottom,
+    computed.marginLeft,
+  ].map((value) => (value === "auto" ? 0 : lengthOf(value)));
+  const direction = computed.flexDirection || "row";
+  const row = direction.startsWith("row");
+
+  return {
+    left: item.left - left,
+    top: item.top - top,
+    width: item.width + left + right,
+    height: item.height + top + bottom,
+    direction,
+    mainSize: row ? item.width + left + right : item.height + top + bottom,
+  };
+}
+
+function readItemSpace(pond, color) {
+  const node = itemElement(pond, color);
+  if (!node) return null;
+
+  const box = readBox(pond);
+  const rect = node.getBoundingClientRect();
+  const item = {
+    left: rect.left - box.rect.left - box.borderLeft,
+    top: rect.top - box.rect.top - box.borderTop,
+    width: rect.width,
+    height: rect.height,
+  };
+  const display = box.style.display || "";
+
+  if (display.includes("grid")) {
+    const nodes = pondItems(pond);
+    const grid = readGridModel(pond, nodes.length);
+    if (grid.isGrid) {
+      const space = readGridSpace(node, item, grid, nodes);
+      if (space) return { mode: "grid", color, ...space };
+    }
+  }
+
+  if (display.includes("flex")) {
+    return { mode: "flex", color, ...readFlexSpace(node, item) };
+  }
+
+  return { mode: "box", color, display, ...item };
+}
+
+function useMeasuredModel(pondRef, revision, readModel, extra) {
   const [model, setModel] = useState(null);
 
   useLayoutEffect(() => {
@@ -411,7 +874,7 @@ function useMeasuredModel(pondRef, revision, readModel, itemCount) {
     // readModel is a fresh closure each render, so only the inputs that change
     // the layout should re-measure.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pondRef, revision, itemCount]);
+  }, [pondRef, revision, extra]);
 
   return model;
 }
@@ -603,6 +1066,86 @@ export function GridInspector({ pondRef, itemCount, revision }) {
           </span>
         )}
       </div>
+    </div>
+  );
+}
+
+// Always-on highlight for the frog whose swatch is active. Unlike the
+// momentary inspectors it is never tied to a hold gesture, so it stays painted
+// through peek, inspect, grid and flex modes.
+export function ItemSpaceOverlay({
+  pondRef,
+  color,
+  revision,
+  compact = false,
+  flip = false,
+}) {
+  const model = useMeasuredModel(
+    pondRef,
+    revision,
+    (pond) => readItemSpace(pond, color),
+    color,
+  );
+
+  if (!model) return null;
+
+  const palette = colorFor(color);
+  const size = `${formatPx(model.width)} × ${formatPx(model.height)}`;
+  const compactSize = `${Math.round(model.width)}×${Math.round(model.height)}px`;
+  const cells = `${model.colSpan}×${model.rowSpan} cell${
+    model.colSpan * model.rowSpan === 1 ? "" : "s"
+  }`;
+  let title = `${palette.label} · ${compact ? compactSize : "box"}`;
+  let detail = size;
+
+  if (model.mode === "grid") {
+    title = compact
+      ? `${palette.label} ${model.colSpan}×${model.rowSpan}`
+      : `${palette.label} · ${cells}`;
+    detail = model.areaName
+      ? `area ${model.areaName} · ${size}`
+      : `col ${model.colLabel} · row ${model.rowLabel} · ${size}`;
+  } else if (model.mode === "flex") {
+    title = compact
+      ? `${palette.label} ${compactSize}`
+      : `${palette.label} · flex item`;
+    detail = `flex ${model.direction} · main ${formatPx(model.mainSize)} · ${size}`;
+  }
+
+  const labelStyle = flip
+    ? {
+        left: model.left + model.width - 4,
+        top: model.top + model.height - 4,
+        transform: "translate(-100%, -100%)",
+      }
+    : { left: model.left + 4, top: model.top + 4 };
+
+  return (
+    <div
+      className={`layout-inspector layout-inspector--space ${
+        compact ? "layout-inspector--space-compact" : ""
+      }`}
+      style={{ "--space-ink": palette.base, "--space-glow": palette.glow }}
+      aria-hidden="true"
+    >
+      <span
+        className="space-inspector__fill"
+        style={{
+          left: model.left,
+          top: model.top,
+          width: model.width,
+          height: model.height,
+        }}
+      />
+      <span
+        className={`space-inspector__label ${
+          compact ? "space-inspector__label--compact" : ""
+        }`}
+        style={labelStyle}
+      >
+        <span className="space-inspector__title">{title}</span>
+        {!compact && <span className="space-inspector__detail">{detail}</span>}
+      </span>
     </div>
   );
 }

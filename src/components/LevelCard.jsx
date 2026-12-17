@@ -8,6 +8,9 @@ export default function LevelCard({
   onToggleHint,
   attempts,
   onReveal,
+  spaceHighlight,
+  onToggleSpace,
+  onToggleAll,
 }) {
   return (
     <section className="relative overflow-hidden rounded-[26px] border border-ink/10 bg-parchment/75 p-5 shadow-[0_20px_55px_-38px_rgba(22,58,45,0.55)] backdrop-blur-sm sm:p-6">
@@ -33,14 +36,47 @@ export default function LevelCard({
               {level.eyebrow}
             </span>
           </div>
-          <div className="flex shrink-0 items-center gap-1" aria-hidden="true">
-            {level.colors.map((color) => (
-              <span
-                key={color}
-                className="h-2.5 w-2.5 rounded-full border border-white/60 shadow-sm"
-                style={{ backgroundColor: colorFor(color).base }}
-              />
-            ))}
+          <div
+            className="color-palette shrink-0"
+            role="group"
+            aria-label="Highlight frog space"
+          >
+            {level.colors.map((color) => {
+              const palette = colorFor(color);
+              const active = spaceHighlight === color;
+              return (
+                <button
+                  key={color}
+                  type="button"
+                  onClick={() => onToggleSpace?.(color)}
+                  aria-pressed={active}
+                  aria-label={`${active ? "Hide" : "Show"} ${palette.label} frog's space`}
+                  title={`${active ? "Hide" : "Show"} ${palette.label}'s space`}
+                  className={`color-palette__swatch ${
+                    active ? "color-palette__swatch--active" : ""
+                  }`}
+                  style={{
+                    "--swatch-color": palette.base,
+                    "--swatch-glow": palette.glow,
+                  }}
+                >
+                  <span className="color-palette__dot" aria-hidden="true" />
+                </button>
+              );
+            })}
+            <span className="color-palette__divider" aria-hidden="true" />
+            <button
+              type="button"
+              onClick={() => onToggleAll?.()}
+              aria-pressed={spaceHighlight === "all"}
+              aria-label={`${spaceHighlight === "all" ? "Hide" : "Show"} every frog's space`}
+              title={`${spaceHighlight === "all" ? "Hide" : "Show"} every frog's space (or press A)`}
+              className={`color-palette__swatch color-palette__swatch--all ${
+                spaceHighlight === "all" ? "color-palette__swatch--active" : ""
+              }`}
+            >
+              All
+            </button>
           </div>
         </div>
 

@@ -8,7 +8,11 @@ import {
   SquareDashedMousePointer,
 } from "lucide-react";
 import Frog from "./Frog";
-import { FlexInspector, GridInspector } from "./LayoutInspector";
+import {
+  FlexInspector,
+  GridInspector,
+  ItemSpaceOverlay,
+} from "./LayoutInspector";
 
 function register(refs, key) {
   return (node) => {
@@ -443,6 +447,7 @@ export default function Pond({
   inspectingFlex = false,
   onFlexStart,
   onFlexEnd,
+  spaceHighlight = null,
   children,
 }) {
   const [boxMetrics, setBoxMetrics] = useState({});
@@ -718,6 +723,25 @@ export default function Pond({
                     metrics={boxMetrics[color]}
                   />
                 ))}
+
+              {spaceHighlight === "all"
+                ? level.colors.map((color, index) => (
+                    <ItemSpaceOverlay
+                      key={`space-${color}`}
+                      pondRef={pondRef}
+                      color={color}
+                      revision={peeking ? "peek" : parsed}
+                      compact
+                      flip={index % 2 === 1}
+                    />
+                  ))
+                : spaceHighlight && (
+                    <ItemSpaceOverlay
+                      pondRef={pondRef}
+                      color={spaceHighlight}
+                      revision={peeking ? "peek" : parsed}
+                    />
+                  )}
 
               {inspectingGrid && (
                 <GridInspector
